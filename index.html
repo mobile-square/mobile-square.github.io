@@ -151,7 +151,7 @@
         </div>
         <div class="form-group">
           <label>월 기본료 (원)</label>
-          <input type="number" id="plan-price" value="89000" oninput="calculate()">
+          <input type="number" id="plan-price" value="89000" oninput="calcFamilyBundleDiscount()">
         </div>
       </div>
       <div class="form-group">
@@ -183,7 +183,7 @@
           </select>
         </div>
       </div>
-            <div class="form-row">
+                  <div class="form-row">
         <div class="form-group">
           <label>매장 추가할인/선할인 (원)</label>
           <input type="number" id="store-discount" value="0" oninput="calculate()">
@@ -193,12 +193,11 @@
           <select id="family-bundle-select" onchange="onFamilyBundleChange()"></select>
         </div>
       </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>월 결합할인 (원)</label>
-          <input type="number" id="bundle-discount" value="0" oninput="calculate()">
-        </div>
-        <div class="form-group">
+
+      <div class="form-group" id="bundle-sub-group" style="display:none; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+        <label id="bundle-sub-label" style="color:#2563eb;">결합 인원 / 세부 조건 선택</label>
+        <select id="family-bundle-sub" onchange="calcFamilyBundleDiscount()"></select>
+      </div>
           <label>월 제휴카드 할인 (원)</label>
           <input type="number" id="card-discount" value="0" oninput="calculate()">
         </div>
@@ -456,103 +455,96 @@
       { name: "알뜰 초저가 (3GB)", price: 8800 }
     ]
   };
-    const FAMILY_BUNDLES = {
+      const FAMILY_BUNDLES = {
     SKT: [
-      { name: "해당없음", rate: 0 },
-      { name: "온가족할인 0%", rate: 0 },
-      { name: "온가족할인 10%", rate: 0.10 },
-      { name: "온가족할인 30%", rate: 0.30 },
-      { name: "NEW 온가족플랜(22년10월8일부터 신규가입불가)", rate: 0 },
-      { name: "온가족프리(22년10월8일부터 신규가입불가)", rate: 0 },
-      { name: "요즘가족결합", rate: 0 },
-      { name: "요즘가족결합_무무선 결합", rate: 0 }
+      { name: "해당없음", type: "none" },
+      { name: "온가족할인 0%", type: "rate", rate: 0 },
+      { name: "온가족할인 10%", type: "rate", rate: 0.10 },
+      { name: "온가족할인 30%", type: "rate", rate: 0.30 },
+      { name: "요즘가족결합 (유무선)", type: "sub", label: "결합 휴대폰 인원 수 (그룹 합산 할인)", options: [
+        { text: "1명 결합 (월 3,500원)", amount: 3500 },
+        { text: "2명 결합 (월 7,000원)", amount: 7000 },
+        { text: "3명 결합 (월 18,000원)", amount: 18000 },
+        { text: "4~5명 결합 (월 24,000원 / 100M는 18,000원)", amount: 24000 }
+      ]},
+      { name: "요즘가족결합_무무선 결합", type: "sub", label: "결합 휴대폰 인원 수 (그룹 합산 할인)", options: [
+        { text: "2명 결합 (월 6,000원)", amount: 6000 },
+        { text: "3명 결합 (월 12,000원)", amount: 12000 },
+        { text: "4명 결합 (월 18,000원)", amount: 18000 },
+        { text: "5명 결합 (월 24,000원)", amount: 24000 }
+      ]},
+      { name: "NEW 온가족플랜 (22.10.08 신규불가)", type: "sub", label: "결합 인원 수 (그룹 할인)", options: [
+        { text: "2명 결합 (월 11,000원)", amount: 11000 },
+        { text: "3명 이상 결합 (월 16,500원)", amount: 16500 }
+      ]},
+      { name: "온가족프리 (22.10.08 신규불가)", type: "sub", label: "결합 인원 수", options: [
+        { text: "1명 결합 (월 3,300원)", amount: 3300 },
+        { text: "2명 이상 결합 (월 5,500원)", amount: 5500 }
+      ]}
     ],
     KT: [
-      { name: "해당없음", rate: 0 },
-      { name: "구결합 10%", rate: 0.10 },
-      { name: "구결합 15%", rate: 0.15 },
-      { name: "구결합 20%", rate: 0.20 },
-      { name: "구결합 25%", rate: 0.25 },
-      { name: "구결합 30%", rate: 0.30 },
-      { name: "정액 결합할인", rate: 0 },
-      { name: "총액 결합할인", rate: 0 },
-      { name: "우리가족 무선할인", rate: 0 },
-      { name: "프리미엄 가족결합", rate: 0.25 },
-      { name: "프리미엄 싱글결합", rate: 0.25 }
+      { name: "해당없음", type: "none" },
+      { name: "구결합 10%", type: "rate", rate: 0.10 },
+      { name: "구결합 15%", type: "rate", rate: 0.15 },
+      { name: "구결합 20%", type: "rate", rate: 0.20 },
+      { name: "구결합 25%", type: "rate", rate: 0.25 },
+      { name: "구결합 30%", type: "rate", rate: 0.30 },
+      { name: "프리미엄 싱글결합 (7.7만↑ 1인)", type: "kt_single" },
+      { name: "프리미엄 가족결합 (7.7만↑ 2인↑)", type: "sub", label: "본인 회선 위치 선택 (77,000원 이상 요금제 필수)", options: [
+        { text: "2~5번째 가족 구성원 (기본료 25% 할인)", rate: 0.25, minPlan: 77000 },
+        { text: "1번째 대표자 회선 (총액할인 11,000원)", amount: 11000, minPlan: 77000 }
+      ]},
+      { name: "총액 결합할인 (모바일 할인액)", type: "sub", label: "가족 총액 구간 / 인원 선택 (인터넷 500M↑ 기준)", options: [
+        { text: "1인 / 총액 64,900원 미만 (모바일 0원)", amount: 0 },
+        { text: "2인 / 총액 64,900원 이상 (모바일 3,300원)", amount: 3300 },
+        { text: "2~3인 / 총액 108,900원 이상 (모바일 16,610원)", amount: 16610 },
+        { text: "3~4인 / 총액 141,900원 이상 (모바일 22,110원)", amount: 22110 },
+        { text: "4~5인 / 총액 174,900원 이상 (모바일 27,610원)", amount: 27610 }
+      ]},
+      { name: "정액 결합할인 (요금제별 정액)", type: "kt_flat" },
+      { name: "우리가족 무선할인", type: "sub", label: "결합 인원 및 요금제 구간", options: [
+        { text: "2~5인 / 64,900원 미만 (회선당 1,100~3,300원)", amount: 3300 },
+        { text: "2~5인 / 64,900원 이상 (회선당 5,500~7,700원)", amount: 7700 },
+        { text: "2~5인 / 88,000원 이상 (회선당 최대 11,000원)", amount: 11000 }
+      ]}
     ],
     LGU: [
-      { name: "해당없음", rate: 0 },
-      { name: "투게더 결합", rate: 0 },
-      { name: "참쉬운 가족결합", rate: 0 },
-      { name: "가족 무한사랑(무무선)", rate: 0 },
-      { name: "가족무한사랑(유무선) (신규결합불가)", rate: 0 },
-      { name: "한방에HOME (신규결합불가)", rate: 0 },
-      { name: "한방에YO (신규결합불가)", rate: 0 }
+      { name: "해당없음", type: "none" },
+      { name: "투게더 결합 (8.5만↑ 전용)", type: "sub", label: "결합 인원 수 (1인당 할인액 / 85,000원↑ 필수)", options: [
+        { text: "2명 결합 (1인당 월 10,000원)", amount: 10000, minPlan: 85000 },
+        { text: "3명 결합 (1인당 월 14,000원)", amount: 14000, minPlan: 85000 },
+        { text: "4~5명 결합 (1인당 월 20,000원)", amount: 20000, minPlan: 85000 }
+      ]},
+      { name: "참쉬운 가족결합", type: "lgu_easy" },
+      { name: "가족 무한사랑(무무선)", type: "sub", label: "결합 인원 수 (1인당 할인액)", options: [
+        { text: "2명 결합 (1인당 월 3,300원)", amount: 3300 },
+        { text: "3명 결합 (1인당 월 4,400원)", amount: 4400 },
+        { text: "4명 이상 결합 (1인당 월 5,500원)", amount: 5500 }
+      ]},
+      { name: "가족무한사랑(유무선) (신규불가)", type: "sub", label: "결합 인원 수 (1인당 할인액)", options: [
+        { text: "2명 결합 (1인당 월 4,400원)", amount: 4400 },
+        { text: "3명 결합 (1인당 월 5,500원)", amount: 5500 },
+        { text: "4명 이상 결합 (1인당 월 6,600원)", amount: 6600 }
+      ]},
+      { name: "한방에HOME (신규불가)", type: "sub", label: "요금제 구간 선택", options: [
+        { text: "68,200원 미만 (월 5,500원)", amount: 5500 },
+        { text: "68,200원 이상 (월 8,800원)", amount: 8800 }
+      ]},
+      { name: "한방에YO (신규불가)", type: "sub", label: "요금제 구간 선택", options: [
+        { text: "68,200원 미만 (월 5,500원)", amount: 5500 },
+        { text: "68,200원 이상 (월 8,800원)", amount: 8800 }
+      ]}
     ],
     MVNO: [
-      { name: "해당없음", rate: 0 }
+      { name: "해당없음", type: "none" }
     ]
   };
 
-  let currentCarrier = "SKT";
-  let currentInst = 24;
-
-   window.onload = function () {
-    const savedUser = sessionStorage.getItem("loggedInStaff");
-    if (savedUser && STAFF_ACCOUNTS[savedUser]) {
-      showApp(savedUser);
-    }
-    initDevices();
-    initPlans("SKT");
-    initFamilyBundles("SKT"); 
-    calculate();
-    loadSheetData();
-  };
-
-
-  function handleLogin() {
-    const id = document.getElementById("login-id").value.trim();
-    const pw = document.getElementById("login-pw").value.trim();
-    const errEl = document.getElementById("login-error");
-
-    if (STAFF_ACCOUNTS[id] && STAFF_ACCOUNTS[id].pw === pw) {
-      sessionStorage.setItem("loggedInStaff", id);
-      errEl.style.display = "none";
-      showApp(id);
-    } else {
-      errEl.style.display = "block";
-    }
-  }
-
-  function showApp(id) {
-    document.getElementById("login-screen").style.display = "none";
-    document.getElementById("app-screen").style.display = "block";
-    document.getElementById("welcome-text").textContent = STAFF_ACCOUNTS[id].name + "님 접속중";
-  }
-
-  function logout() {
-    sessionStorage.removeItem("loggedInStaff");
-    document.getElementById("app-screen").style.display = "none";
-    document.getElementById("login-screen").style.display = "flex";
-    document.getElementById("login-pw").value = "";
-  }
-
-  function initDevices() {
-    const sel = document.getElementById("device-select");
-    sel.innerHTML = DEVICES.map((d, i) => `<option value="${i}" ${i === 1 ? "selected" : ""}>${d.name}</option>`).join("");
-  }
-
-  function initPlans(carrier) {
-    const sel = document.getElementById("plan-select");
-    const list = PLANS[carrier];
-    sel.innerHTML = list.map((p, i) => `<option value="${i}" ${i === 3 ? "selected" : ""}>${p.name}</option>`).join("");
-    if (list[3]) document.getElementById("plan-price").value = list[3].price;
-  }
-
-    function initFamilyBundles(carrier) {
+  function initFamilyBundles(carrier) {
     const sel = document.getElementById("family-bundle-select");
     const list = FAMILY_BUNDLES[carrier] || FAMILY_BUNDLES.SKT;
     sel.innerHTML = list.map((b, i) => `<option value="${i}">${b.name}</option>`).join("");
+    document.getElementById("bundle-sub-group").style.display = "none";
     document.getElementById("bundle-discount").value = 0;
   }
 
@@ -560,29 +552,63 @@
     const idx = document.getElementById("family-bundle-select").value;
     const list = FAMILY_BUNDLES[currentCarrier] || FAMILY_BUNDLES.SKT;
     const bundle = list[idx];
-    const planPrice = Number(document.getElementById("plan-price").value) || 0;
+    const subGroup = document.getElementById("bundle-sub-group");
+    const subSel = document.getElementById("family-bundle-sub");
+    const subLabel = document.getElementById("bundle-sub-label");
 
-    if (bundle && bundle.rate > 0) {
-      document.getElementById("bundle-discount").value = Math.floor(planPrice * bundle.rate);
-    } else if (bundle && bundle.name === "해당없음") {
-      document.getElementById("bundle-discount").value = 0;
+    if (!bundle || bundle.type !== "sub") {
+      subGroup.style.display = "none";
+    } else {
+      subGroup.style.display = "block";
+      subLabel.textContent = bundle.label || "세부 조건 선택";
+      subSel.innerHTML = bundle.options.map((opt, i) => `<option value="${i}">${opt.text}</option>`).join("");
     }
-    calculate();
+    calcFamilyBundleDiscount();
   }
 
-  function selectCarrier(carrier, btn) {
-    currentCarrier = carrier;
-    document.querySelectorAll(".carrier-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    initPlans(carrier);
-    initFamilyBundles(carrier);
-    onDeviceChange();
+  function calcFamilyBundleDiscount() {
+    const idx = document.getElementById("family-bundle-select").value;
+    const list = FAMILY_BUNDLES[currentCarrier] || FAMILY_BUNDLES.SKT;
+    const bundle = list[idx];
+    const planPrice = Number(document.getElementById("plan-price").value) || 0;
+    let discount = 0;
+
+    if (!bundle || bundle.type === "none") {
+      discount = 0;
+    } else if (bundle.type === "rate") {
+      discount = Math.floor(planPrice * bundle.rate);
+    } else if (bundle.type === "kt_single") {
+      discount = planPrice >= 77000 ? Math.floor(planPrice * 0.25) : 0;
+    } else if (bundle.type === "kt_flat") {
+      if (planPrice >= 88000) discount = 7000;
+      else if (planPrice >= 64900) discount = 5500;
+      else if (planPrice >= 37000) discount = 3300;
+    } else if (bundle.type === "lgu_easy") {
+      if (planPrice >= 88000) discount = 6600;
+      else if (planPrice >= 69000) discount = 4400;
+      else discount = 2200;
+    } else if (bundle.type === "sub") {
+      const subIdx = document.getElementById("family-bundle-sub").value || 0;
+      const opt = bundle.options[subIdx];
+      if (opt) {
+        if (opt.minPlan && planPrice < opt.minPlan) {
+          discount = 0;
+        } else if (opt.rate) {
+          discount = Math.floor(planPrice * opt.rate);
+        } else {
+          discount = opt.amount || 0;
+        }
+      }
+    }
+
+    document.getElementById("bundle-discount").value = discount;
+    calculate();
   }
 
   function onPlanChange() {
     const price = PLANS[currentCarrier][document.getElementById("plan-select").value].price;
     if (price > 0) document.getElementById("plan-price").value = price;
-    onFamilyBundleChange();
+    calcFamilyBundleDiscount();
   }
 
 
