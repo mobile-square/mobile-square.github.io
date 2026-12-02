@@ -407,18 +407,21 @@
     "staff5": { pw: "5555", name: "직원5" }
   };
 
-  const DEVICES = [
-    { name: "직접 입력", price: 0 },
-    { name: "갤럭시 S25 (256GB)", price: 1155000 },
-    { name: "갤럭시 S25+ (256GB)", price: 1353000 },
-    { name: "갤럭시 S25 울트라 (256GB)", price: 1698400 },
-    { name: "갤럭시 Z 플립6 (256GB)", price: 1485000 },
-    { name: "갤럭시 Z 폴드6 (256GB)", price: 2229700 },
-    { name: "아이폰 16 (128GB)", price: 1250000 },
-    { name: "아이폰 16 Pro (128GB)", price: 1550000 },
-    { name: "아이폰 16 Pro Max (256GB)", price: 1900000 },
-    { name: "갤럭시 A35 5G", price: 499400 }
+  const SHEET_CSV_URL = "";
+
+  let DEVICES = [
+    { name: "직접 입력", price: 0, SKT: 0, KT: 0, LGU: 0, MVNO: 0 },
+    { name: "갤럭시 S25 (256GB)", price: 1155000, SKT: 450000, KT: 480000, LGU: 500000, MVNO: 0 },
+    { name: "갤럭시 S25+ (256GB)", price: 1353000, SKT: 450000, KT: 480000, LGU: 500000, MVNO: 0 },
+    { name: "갤럭시 S25 울트라 (256GB)", price: 1698400, SKT: 500000, KT: 500000, LGU: 520000, MVNO: 0 },
+    { name: "갤럭시 Z 플립6 (256GB)", price: 1485000, SKT: 500000, KT: 500000, LGU: 500000, MVNO: 0 },
+    { name: "갤럭시 Z 폴드6 (256GB)", price: 2229700, SKT: 500000, KT: 500000, LGU: 500000, MVNO: 0 },
+    { name: "아이폰 16 (128GB)", price: 1250000, SKT: 350000, KT: 380000, LGU: 400000, MVNO: 0 },
+    { name: "아이폰 16 Pro (128GB)", price: 1550000, SKT: 350000, KT: 380000, LGU: 400000, MVNO: 0 },
+    { name: "아이폰 16 Pro Max (256GB)", price: 1900000, SKT: 350000, KT: 380000, LGU: 400000, MVNO: 0 },
+    { name: "갤럭시 A35 5G", price: 499400, SKT: 300000, KT: 300000, LGU: 300000, MVNO: 0 }
   ];
+
   const PLANS = {
     SKT: [
       { name: "직접 입력", price: 0 },
@@ -455,7 +458,8 @@
       { name: "알뜰 초저가 (3GB)", price: 8800 }
     ]
   };
-      const FAMILY_BUNDLES = {
+
+  const FAMILY_BUNDLES = {
     SKT: [
       { name: "해당없음", type: "none" },
       { name: "온가족할인 0%", type: "rate", rate: 0 },
@@ -465,7 +469,7 @@
         { text: "1명 결합 (월 3,500원)", amount: 3500 },
         { text: "2명 결합 (월 7,000원)", amount: 7000 },
         { text: "3명 결합 (월 18,000원)", amount: 18000 },
-        { text: "4~5명 결합 (월 24,000원 / 100M는 18,000원)", amount: 24000 }
+        { text: "4~5명 결합 (월 24,000원)", amount: 24000 }
       ]},
       { name: "요즘가족결합_무무선 결합", type: "sub", label: "결합 휴대폰 인원 수 (그룹 합산 할인)", options: [
         { text: "2명 결합 (월 6,000원)", amount: 6000 },
@@ -473,7 +477,7 @@
         { text: "4명 결합 (월 18,000원)", amount: 18000 },
         { text: "5명 결합 (월 24,000원)", amount: 24000 }
       ]},
-      { name: "NEW 온가족플랜 (22.10.08 신규불가)", type: "sub", label: "결합 인원 수 (그룹 할인)", options: [
+      { name: "NEW 온가족플랜 (22.10.08 신규불가)", type: "sub", label: "결합 인원 수", options: [
         { text: "2명 결합 (월 11,000원)", amount: 11000 },
         { text: "3명 이상 결합 (월 16,500원)", amount: 16500 }
       ]},
@@ -490,38 +494,38 @@
       { name: "구결합 25%", type: "rate", rate: 0.25 },
       { name: "구결합 30%", type: "rate", rate: 0.30 },
       { name: "프리미엄 싱글결합 (7.7만↑ 1인)", type: "kt_single" },
-      { name: "프리미엄 가족결합 (7.7만↑ 2인↑)", type: "sub", label: "본인 회선 위치 선택 (77,000원 이상 요금제 필수)", options: [
+      { name: "프리미엄 가족결합 (7.7만↑ 2인↑)", type: "sub", label: "본인 회선 위치 선택 (77,000원 이상 필수)", options: [
         { text: "2~5번째 가족 구성원 (기본료 25% 할인)", rate: 0.25, minPlan: 77000 },
         { text: "1번째 대표자 회선 (총액할인 11,000원)", amount: 11000, minPlan: 77000 }
       ]},
-      { name: "총액 결합할인 (모바일 할인액)", type: "sub", label: "가족 총액 구간 / 인원 선택 (인터넷 500M↑ 기준)", options: [
-        { text: "1인 / 총액 64,900원 미만 (모바일 0원)", amount: 0 },
-        { text: "2인 / 총액 64,900원 이상 (모바일 3,300원)", amount: 3300 },
-        { text: "2~3인 / 총액 108,900원 이상 (모바일 16,610원)", amount: 16610 },
-        { text: "3~4인 / 총액 141,900원 이상 (모바일 22,110원)", amount: 22110 },
-        { text: "4~5인 / 총액 174,900원 이상 (모바일 27,610원)", amount: 27610 }
+      { name: "총액 결합할인 (모바일 할인액)", type: "sub", label: "가족 총액 구간 / 인원 선택", options: [
+        { text: "1인 / 총액 64,900원 미만 (0원)", amount: 0 },
+        { text: "2인 / 총액 64,900원 이상 (3,300원)", amount: 3300 },
+        { text: "2~3인 / 총액 108,900원 이상 (16,610원)", amount: 16610 },
+        { text: "3~4인 / 총액 141,900원 이상 (22,110원)", amount: 22110 },
+        { text: "4~5인 / 총액 174,900원 이상 (27,610원)", amount: 27610 }
       ]},
       { name: "정액 결합할인 (요금제별 정액)", type: "kt_flat" },
       { name: "우리가족 무선할인", type: "sub", label: "결합 인원 및 요금제 구간", options: [
-        { text: "2~5인 / 64,900원 미만 (회선당 1,100~3,300원)", amount: 3300 },
-        { text: "2~5인 / 64,900원 이상 (회선당 5,500~7,700원)", amount: 7700 },
-        { text: "2~5인 / 88,000원 이상 (회선당 최대 11,000원)", amount: 11000 }
+        { text: "2~5인 / 64,900원 미만 (3,300원)", amount: 3300 },
+        { text: "2~5인 / 64,900원 이상 (7,700원)", amount: 7700 },
+        { text: "2~5인 / 88,000원 이상 (11,000원)", amount: 11000 }
       ]}
     ],
     LGU: [
       { name: "해당없음", type: "none" },
-      { name: "투게더 결합 (8.5만↑ 전용)", type: "sub", label: "결합 인원 수 (1인당 할인액 / 85,000원↑ 필수)", options: [
+      { name: "투게더 결합 (8.5만↑ 전용)", type: "sub", label: "결합 인원 수 (85,000원↑ 필수)", options: [
         { text: "2명 결합 (1인당 월 10,000원)", amount: 10000, minPlan: 85000 },
         { text: "3명 결합 (1인당 월 14,000원)", amount: 14000, minPlan: 85000 },
         { text: "4~5명 결합 (1인당 월 20,000원)", amount: 20000, minPlan: 85000 }
       ]},
       { name: "참쉬운 가족결합", type: "lgu_easy" },
-      { name: "가족 무한사랑(무무선)", type: "sub", label: "결합 인원 수 (1인당 할인액)", options: [
+      { name: "가족 무한사랑(무무선)", type: "sub", label: "결합 인원 수", options: [
         { text: "2명 결합 (1인당 월 3,300원)", amount: 3300 },
         { text: "3명 결합 (1인당 월 4,400원)", amount: 4400 },
         { text: "4명 이상 결합 (1인당 월 5,500원)", amount: 5500 }
       ]},
-      { name: "가족무한사랑(유무선) (신규불가)", type: "sub", label: "결합 인원 수 (1인당 할인액)", options: [
+      { name: "가족무한사랑(유무선) (신규불가)", type: "sub", label: "결합 인원 수", options: [
         { text: "2명 결합 (1인당 월 4,400원)", amount: 4400 },
         { text: "3명 결합 (1인당 월 5,500원)", amount: 5500 },
         { text: "4명 이상 결합 (1인당 월 6,600원)", amount: 6600 }
@@ -539,6 +543,366 @@
       { name: "해당없음", type: "none" }
     ]
   };
+  let currentCarrier = "SKT";
+  let currentInst = 24;
+
+  window.onload = function () {
+    const savedUser = sessionStorage.getItem("loggedInStaff");
+    if (savedUser && STAFF_ACCOUNTS[savedUser]) {
+      showApp(savedUser);
+    }
+    initDevices();
+    initPlans("SKT");
+    initFamilyBundles("SKT");
+    calculate();
+    loadSheetData();
+  };
+
+  function handleLogin() {
+    const id = document.getElementById("login-id").value.trim();
+    const pw = document.getElementById("login-pw").value.trim();
+    const errEl = document.getElementById("login-error");
+
+    if (STAFF_ACCOUNTS[id] && STAFF_ACCOUNTS[id].pw === pw) {
+      sessionStorage.setItem("loggedInStaff", id);
+      errEl.style.display = "none";
+      showApp(id);
+    } else {
+      errEl.style.display = "block";
+    }
+  }
+
+  function showApp(id) {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app-screen").style.display = "block";
+    document.getElementById("welcome-text").textContent = STAFF_ACCOUNTS[id].name + "님 접속중";
+  }
+
+  function logout() {
+    sessionStorage.removeItem("loggedInStaff");
+    document.getElementById("app-screen").style.display = "none";
+    document.getElementById("login-screen").style.display = "flex";
+    document.getElementById("login-pw").value = "";
+  }
+
+  async function loadSheetData() {
+    if (!SHEET_CSV_URL) return;
+    try {
+      const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
+      const csvText = await res.text();
+      const rows = csvText.trim().split("\n").slice(1);
+      const loaded = [{ name: "직접 입력", price: 0, SKT: 0, KT: 0, LGU: 0, MVNO: 0 }];
+
+      rows.forEach(row => {
+        const cols = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(s => s.replace(/^"|"$/g, "").trim());
+        if (cols[0]) {
+          loaded.push({
+            name: cols[0],
+            price: Number(cols[1]?.replace(/[^0-9]/g, "")) || 0,
+            SKT: Number(cols[2]?.replace(/[^0-9]/g, "")) || 0,
+            KT: Number(cols[3]?.replace(/[^0-9]/g, "")) || 0,
+            LGU: Number(cols[4]?.replace(/[^0-9]/g, "")) || 0,
+            MVNO: 0
+          });
+        }
+      });
+
+      if (loaded.length > 1) {
+        DEVICES = loaded;
+        initDevices();
+        onDeviceChange();
+      }
+    } catch (e) {
+      console.log("시트 로드 생략:", e);
+    }
+  }
+
+  function initDevices() {
+    const sel = document.getElementById("device-select");
+    sel.innerHTML = DEVICES.map((d, i) => `<option value="${i}" ${i === 1 ? "selected" : ""}>${d.name}</option>`).join("");
+  }
+
+  function initPlans(carrier) {
+    const sel = document.getElementById("plan-select");
+    const list = PLANS[carrier];
+    sel.innerHTML = list.map((p, i) => `<option value="${i}" ${i === 3 ? "selected" : ""}>${p.name}</option>`).join("");
+    if (list[3]) document.getElementById("plan-price").value = list[3].price;
+  }
+
+  function initFamilyBundles(carrier) {
+    const sel = document.getElementById("family-bundle-select");
+    const list = FAMILY_BUNDLES[carrier] || FAMILY_BUNDLES.SKT;
+    sel.innerHTML = list.map((b, i) => `<option value="${i}">${b.name}</option>`).join("");
+    const subGroup = document.getElementById("bundle-sub-group");
+    if (subGroup) subGroup.style.display = "none";
+    document.getElementById("bundle-discount").value = 0;
+  }
+
+  function onFamilyBundleChange() {
+    const idx = document.getElementById("family-bundle-select").value;
+    const list = FAMILY_BUNDLES[currentCarrier] || FAMILY_BUNDLES.SKT;
+    const bundle = list[idx];
+    const subGroup = document.getElementById("bundle-sub-group");
+    const subSel = document.getElementById("family-bundle-sub");
+    const subLabel = document.getElementById("bundle-sub-label");
+
+    if (subGroup) {
+      if (!bundle || bundle.type !== "sub") {
+        subGroup.style.display = "none";
+      } else {
+        subGroup.style.display = "block";
+        subLabel.textContent = bundle.label || "세부 조건 선택";
+        subSel.innerHTML = bundle.options.map((opt, i) => `<option value="${i}">${opt.text}</option>`).join("");
+      }
+    }
+    calcFamilyBundleDiscount();
+  }
+
+  function calcFamilyBundleDiscount() {
+    const idx = document.getElementById("family-bundle-select").value;
+    const list = FAMILY_BUNDLES[currentCarrier] || FAMILY_BUNDLES.SKT;
+    const bundle = list[idx];
+    const planPrice = Number(document.getElementById("plan-price").value) || 0;
+    let discount = 0;
+
+    if (!bundle || bundle.type === "none") {
+      discount = 0;
+    } else if (bundle.type === "rate") {
+      discount = Math.floor(planPrice * bundle.rate);
+    } else if (bundle.type === "kt_single") {
+      discount = planPrice >= 77000 ? Math.floor(planPrice * 0.25) : 0;
+    } else if (bundle.type === "kt_flat") {
+      if (planPrice >= 88000) discount = 7000;
+      else if (planPrice >= 64900) discount = 5500;
+      else if (planPrice >= 37000) discount = 3300;
+    } else if (bundle.type === "lgu_easy") {
+      if (planPrice >= 88000) discount = 6600;
+      else if (planPrice >= 69000) discount = 4400;
+      else discount = 2200;
+    } else if (bundle.type === "sub") {
+      const subSel = document.getElementById("family-bundle-sub");
+      const subIdx = subSel ? (subSel.value || 0) : 0;
+      const opt = bundle.options[subIdx];
+      if (opt) {
+        if (opt.minPlan && planPrice < opt.minPlan) discount = 0;
+        else if (opt.rate) discount = Math.floor(planPrice * opt.rate);
+        else discount = opt.amount || 0;
+      }
+    }
+
+    document.getElementById("bundle-discount").value = discount;
+    calculate();
+  }
+
+  function selectCarrier(carrier, btn) {
+    currentCarrier = carrier;
+    document.querySelectorAll(".carrier-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    initPlans(carrier);
+    initFamilyBundles(carrier);
+    onDeviceChange();
+  }
+
+  function onDeviceChange() {
+    const dev = DEVICES[document.getElementById("device-select").value];
+    if (!dev) return;
+    if (dev.price > 0) document.getElementById("device-price").value = dev.price;
+    document.getElementById("public-subsidy").value = dev[currentCarrier] || 0;
+    calculate();
+  }
+
+  function onPlanChange() {
+    const price = PLANS[currentCarrier][document.getElementById("plan-select").value].price;
+    if (price > 0) document.getElementById("plan-price").value = price;
+    calcFamilyBundleDiscount();
+  }
+
+  function selectInst(months, btn) {
+    currentInst = months;
+    document.querySelectorAll(".inst-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    calculate();
+  }
+  function calcInstallment(principal, months) {
+    if (principal <= 0 || months === 0) return { monthly: 0, monthlyInterest: 0 };
+    const r = 0.059 / 12;
+    const monthly = Math.round((principal * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1));
+    const totalInterest = Math.max(0, monthly * months - principal);
+    return { monthly, monthlyInterest: Math.round(totalInterest / months) };
+  }
+
+  function fmt(num) {
+    return num.toLocaleString("ko-KR") + "원";
+  }
+
+  function getWelfareDiscount(planPrice) {
+    const type = document.getElementById("welfare-select").value;
+    if (type === "rate35_disabled" || type === "rate35_merit") return Math.floor(planPrice * 0.35);
+    if (type === "max23650_second" || type === "max23650_basic2") return Math.min(planPrice, 23650);
+    if (type === "max28650_basic1") return Math.min(planPrice, 28650);
+    if (type === "max12100_pension") return Math.min(planPrice, 12100);
+    return 0;
+  }
+
+  function calculate() {
+    const devPrice = Number(document.getElementById("device-price").value) || 0;
+    const planPrice = Number(document.getElementById("plan-price").value) || 0;
+    const pubSub = Number(document.getElementById("public-subsidy").value) || 0;
+    const storeDisc = Number(document.getElementById("store-discount").value) || 0;
+    const bundleDisc = Number(document.getElementById("bundle-discount").value) || 0;
+    const cardDisc = Number(document.getElementById("card-discount").value) || 0;
+
+    const etcSubTotal = storeDisc;
+    const extraPlanDisc = bundleDisc + cardDisc;
+    const welfareDisc = getWelfareDiscount(planPrice);
+
+    const pubPrincipal = Math.max(0, devPrice - pubSub - etcSubTotal);
+    const pubInst = calcInstallment(pubPrincipal, currentInst);
+    const pubPlanMonthly = Math.max(0, planPrice - welfareDisc - extraPlanDisc);
+    const pubTotal = pubInst.monthly + pubPlanMonthly;
+
+    document.getElementById("pub-dev-price").textContent = fmt(devPrice);
+    document.getElementById("pub-sub-total").textContent = "-" + fmt(pubSub);
+    document.getElementById("pub-etc-sub").textContent = "-" + fmt(etcSubTotal);
+    document.getElementById("pub-principal").textContent = fmt(pubPrincipal);
+    document.getElementById("pub-dev-monthly").textContent = fmt(pubInst.monthly);
+    document.getElementById("pub-interest").textContent = "월 " + fmt(pubInst.monthlyInterest);
+    document.getElementById("pub-plan-base").textContent = fmt(planPrice);
+    document.getElementById("pub-welfare-disc").textContent = "-" + fmt(welfareDisc);
+    document.getElementById("pub-plan-disc").textContent = "-" + fmt(extraPlanDisc);
+    document.getElementById("pub-plan-monthly").textContent = fmt(pubPlanMonthly);
+    document.getElementById("pub-total").textContent = fmt(pubTotal);
+
+    const conPrincipal = Math.max(0, devPrice - etcSubTotal);
+    const conInst = calcInstallment(conPrincipal, currentInst);
+    const con25Disc = currentCarrier === "MVNO" ? 0 : Math.floor(planPrice * 0.25);
+    const conPlanMonthly = Math.max(0, planPrice - con25Disc - welfareDisc - extraPlanDisc);
+    const conTotal = conInst.monthly + conPlanMonthly;
+
+    document.getElementById("con-dev-price").textContent = fmt(devPrice);
+    document.getElementById("con-etc-sub").textContent = "-" + fmt(etcSubTotal);
+    document.getElementById("con-principal").textContent = fmt(conPrincipal);
+    document.getElementById("con-dev-monthly").textContent = fmt(conInst.monthly);
+    document.getElementById("con-interest").textContent = "월 " + fmt(conInst.monthlyInterest);
+    document.getElementById("con-plan-base").textContent = fmt(planPrice);
+    document.getElementById("con-25-disc").textContent = "-" + fmt(con25Disc);
+    document.getElementById("con-welfare-disc").textContent = "-" + fmt(welfareDisc);
+    document.getElementById("con-plan-disc").textContent = "-" + fmt(extraPlanDisc);
+    document.getElementById("con-plan-monthly").textContent = fmt(conPlanMonthly);
+    document.getElementById("con-total").textContent = fmt(conTotal);
+
+    const boxPub = document.getElementById("box-public");
+    const boxCon = document.getElementById("box-contract");
+    boxPub.classList.remove("best");
+    boxCon.classList.remove("best");
+
+    const pub24Sum = pubPrincipal + (pubInst.monthlyInterest * currentInst) + (pubPlanMonthly * 24);
+    const con24Sum = conPrincipal + (conInst.monthlyInterest * currentInst) + (conPlanMonthly * 24);
+
+    if (pub24Sum <= con24Sum) {
+      boxPub.classList.add("best");
+    } else {
+      boxCon.classList.add("best");
+    }
+  }
+
+  function copyEstimate() {
+    const devSel = document.getElementById("device-select");
+    const planSel = document.getElementById("plan-select");
+    const devName = devSel.options[devSel.selectedIndex].text;
+    const planName = planSel.options[planSel.selectedIndex].text;
+    const instText = currentInst === 0 ? "일시불" : currentInst + "개월 할부";
+
+    const text = `[📱 스마트폰 맞춤 상담 견적서]
+■ 통신사: ${currentCarrier}
+■ 단말기: ${devName} (출고가 ${document.getElementById("pub-dev-price").textContent})
+■ 요금제: ${planName}
+■ 할부조건: ${instText}
+
+① 공시지원금 선택 시
+- 할부원금: ${document.getElementById("pub-principal").textContent}
+- 월 예상 납부액: ${document.getElementById("pub-total").textContent}
+
+② 선택약정(25%) 선택 시
+- 할부원금: ${document.getElementById("con-principal").textContent}
+- 월 예상 납부액: ${document.getElementById("con-total").textContent}
+
+※ 부가세 및 할부이자(연 5.9%) 포함 금액입니다.`;
+
+    navigator.clipboard.writeText(text).then(() => {
+      alert("카카오톡 전송용 견적서가 복사되었습니다! 채팅창에 붙여넣기(Ctrl+V) 하세요.");
+    });
+  }
+
+  function resetForm() {
+    document.getElementById("welfare-select").value = "none";
+    document.getElementById("family-bundle-select").value = 0;
+    const subGroup = document.getElementById("bundle-sub-group");
+    if (subGroup) subGroup.style.display = "none";
+    document.getElementById("store-discount").value = 0;
+    document.getElementById("bundle-discount").value = 0;
+    document.getElementById("card-discount").value = 0;
+    calculate();
+  }
+
+  function printForm(type) {
+    const logoMap = {
+      SKT: { logo: "SK <span style='font-weight:700;font-size:21px;'>telecom</span>", title: "T폼 신청서 사전 양식", color: "#e11d48" },
+      KT: { logo: "KT", title: "개통 신청서 사전 양식", color: "#dc2626" },
+      LGU: { logo: "LG U+", title: "개통 신청서 사전 양식", color: "#db2777" },
+      MVNO: { logo: "알뜰폰", title: "가입 신청서 사전 양식", color: "#059669" }
+    };
+    const info = logoMap[currentCarrier] || logoMap.SKT;
+    const devSel = document.getElementById("device-select");
+    const planSel = document.getElementById("plan-select");
+    const devName = devSel.options[devSel.selectedIndex].text;
+    const planName = planSel.options[planSel.selectedIndex].text;
+    const devPrice = document.getElementById("pub-dev-price").textContent;
+    const planBase = document.getElementById("pub-plan-base").textContent;
+    const instMonths = currentInst === 0 ? "일시불" : currentInst + " 개월";
+    const welfareDisc = document.getElementById("pub-welfare-disc").textContent.replace("-", "");
+    const fbSel = document.getElementById("family-bundle-select");
+    const fbName = fbSel.selectedIndex > 0 ? fbSel.options[fbSel.selectedIndex].text + " / " : "";
+    const bundleDisc = fbName + fmt(Number(document.getElementById("bundle-discount").value) || 0);
+    const cardDisc = fmt(Number(document.getElementById("card-discount").value) || 0);
+
+    let discType, pubSub, etcSub, conDisc, principal, devMonthly, monthlyTotal;
+    if (type === "public") {
+      discType = "공시지원금 기준";
+      pubSub = fmt(Number(document.getElementById("public-subsidy").value) || 0);
+      etcSub = document.getElementById("pub-etc-sub").textContent.replace("-", "");
+      conDisc = "0원";
+      principal = document.getElementById("pub-principal").textContent;
+      devMonthly = document.getElementById("pub-dev-monthly").textContent;
+      monthlyTotal = document.getElementById("pub-total").textContent;
+    } else {
+      discType = "선택약정(25%) 기준";
+      pubSub = "0원";
+      etcSub = document.getElementById("con-etc-sub").textContent.replace("-", "");
+      conDisc = document.getElementById("con-25-disc").textContent.replace("-", "");
+      principal = document.getElementById("con-principal").textContent;
+      devMonthly = document.getElementById("con-dev-monthly").textContent;
+      monthlyTotal = document.getElementById("con-total").textContent;
+    }
+
+    const loggedId = sessionStorage.getItem("loggedInStaff");
+    const staffName = (loggedId && STAFF_ACCOUNTS[loggedId]) ? STAFF_ACCOUNTS[loggedId].name : "담당자";
+    const now = new Date();
+    const todayStr = `${now.getFullYear()} . ${String(now.getMonth() + 1).padStart(2, "0")} . ${String(now.getDate()).padStart(2, "0")}`;
+
+    const win = window.open("", "_blank", "width=850,height=1100");
+    win.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>신청서 인쇄</title>
+    <style>
+      * { box-sizing: border-box; }
+      @page { size: A4 portrait; margin: 0; }
+      html, body { width: 210mm; height: 296mm; margin: 0; padding: 0; font-family: 'Malgun Gothic', sans-serif; color: #222; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page-wrap { width: 210mm; height: 296mm; padding: 25mm 21mm; display: flex; flex-direction: column; justify-content: space-between; }
+      .p-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 6px; }
+      .p-header h1 { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: -0.8px; }
+      .p-notice { font-size: 8.8px; color: #666; margin-top: 2px; letter-spacing: -0.3px; }
+      .p-top-checks { font-size: 10.5px; line-height: 1.5; color: #333; letter-spacing: -0.4px; }
+      .p-top-checks span.lbl { display: inline-block; width: 46px; color: #666; font-weight: 700; }
+
 
   function initFamilyBundles(carrier) {
     const sel = document.getElementById("family-bundle-select");
