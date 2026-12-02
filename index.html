@@ -241,4 +241,336 @@
           <div class="res-row"><span>출고가</span><span id="pub-dev-price">0원</span></div>
           <div class="res-row"><span>공시+추가지원금</span><span id="pub-sub-total" style="color:#ef4444;">-0원</span></div>
           <div class="res-row"><span>매장할인/선납</span><span id="pub-etc-sub" style="color:#ef4444;">-0원</span></div>
-          </html>
+                    <div class="res-divider"></div>
+          <div class="res-row"><strong>할부원금</strong><strong id="pub-principal">0원</strong></div>
+          <div class="res-row"><span>월 단말기 할부금</span><span id="pub-dev-monthly">0원</span></div>
+          <div class="res-row sub"><span>(할부이자 연 5.9% 포함)</span><span id="pub-interest">월 0원</span></div>
+          <div class="res-divider"></div>
+          <div class="res-row"><span>월 기본료</span><span id="pub-plan-base">0원</span></div>
+          <div class="res-row"><span>결합/제휴카드 할인</span><span id="pub-plan-disc" style="color:#ef4444;">-0원</span></div>
+          <div class="res-row"><strong>월 통신요금</strong><strong id="pub-plan-monthly">0원</strong></div>
+          <div class="res-total">
+            <span>월 예상 납부액</span>
+            <span class="price" id="pub-total">0원</span>
+          </div>
+        </div>
+
+        <!-- 선택약정(25%) 결과 -->
+        <div class="result-box" id="box-contract">
+          <span class="badge">유리한 조건</span>
+          <div class="res-header">② 선택약정(25%) 할인</div>
+          <div class="res-row"><span>출고가</span><span id="con-dev-price">0원</span></div>
+          <div class="res-row"><span>공시지원금</span><span style="color:#94a3b8;">미적용 (0원)</span></div>
+          <div class="res-row"><span>매장할인/선납</span><span id="con-etc-sub" style="color:#ef4444;">-0원</span></div>
+          <div class="res-divider"></div>
+          <div class="res-row"><strong>할부원금</strong><strong id="con-principal">0원</strong></div>
+          <div class="res-row"><span>월 단말기 할부금</span><span id="con-dev-monthly">0원</span></div>
+          <div class="res-row sub"><span>(할부이자 연 5.9% 포함)</span><span id="con-interest">월 0원</span></div>
+          <div class="res-divider"></div>
+          <div class="res-row"><span>월 기본료</span><span id="con-plan-base">0원</span></div>
+          <div class="res-row"><span>선택약정 25% 할인</span><span id="con-25-disc" style="color:#ef4444;">-0원</span></div>
+          <div class="res-row"><span>결합/제휴카드 할인</span><span id="con-plan-disc" style="color:#ef4444;">-0원</span></div>
+          <div class="res-row"><strong>월 통신요금</strong><strong id="con-plan-monthly">0원</strong></div>
+          <div class="res-total">
+            <span>월 예상 납부액</span>
+            <span class="price" id="con-total">0원</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 버튼 -->
+      <div class="action-bar">
+        <button class="btn-copy" onclick="copyEstimate()">💬 카카오톡 상담 견적서 복사</button>
+        <button class="btn-reset" onclick="resetForm()">초기화</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 1. 직원 5명 계정 설정 (원하시는 아이디/비밀번호로 수정 가능)
+  const STAFF_ACCOUNTS = {
+    "staff1": { pw: "1111", name: "김매니저 (직원1)" },
+    "staff2": { pw: "2222", name: "이팀장 (직원2)" },
+    "staff3": { pw: "3333", name: "박주임 (직원3)" },
+    "staff4": { pw: "4444", name: "최사원 (직원4)" },
+    "staff5": { pw: "5555", name: "정사원 (직원5)" }
+  };
+
+  // 2. 단말기 및 통신사별 요금제 기본 데이터
+  const DEVICES = [
+    { name: "직접 입력", price: 0 },
+    { name: "갤럭시 S25 (256GB)", price: 1155000 },
+    { name: "갤럭시 S25+ (256GB)", price: 1353000 },
+    { name: "갤럭시 S25 울트라 (256GB)", price: 1698400 },
+    { name: "갤럭시 Z 플립6 (256GB)", price: 1485000 },
+    { name: "갤럭시 Z 폴드6 (256GB)", price: 2229700 },
+    { name: "아이폰 16 (128GB)", price: 1250000 },
+    { name: "아이폰 16 Pro (128GB)", price: 1550000 },
+    { name: "아이폰 16 Pro Max (256GB)", price: 1900000 },
+    { name: "갤럭시 A35 5G", price: 499400 }
+  ];
+
+  const PLANS = {
+    SKT: [
+      { name: "직접 입력", price: 0 },
+      { name: "5GX 플래티넘 (무제한)", price: 125000 },
+      { name: "5GX 프라임플러스 (무제한)", price: 99000 },
+      { name: "5GX 프라임 (무제한)", price: 89000 },
+      { name: "5GX 레귤러 (110GB)", price: 69000 },
+      { name: "베이직 (24GB)", price: 59000 },
+      { name: "컴팩트 (6GB)", price: 39000 }
+    ],
+    KT: [
+      { name: "직접 입력", price: 0 },
+      { name: "초이스 프리미엄 (무제한)", price: 130000 },
+      { name: "초이스 스페셜 (무제한)", price: 110000 },
+      { name: "초이스 베이직 (무제한)", price: 90000 },
+      { name: "5G 심플 110GB", price: 69000 },
+      { name: "5G 슬림 21GB", price: 58000 },
+      { name: "5G 슬림 4GB", price: 37000 }
+    ],
+    LGU: [
+      { name: "직접 입력", price: 0 },
+      { name: "5G 시그니처 (무제한)", price: 130000 },
+      { name: "5G 프리미어 슈퍼 (무제한)", price: 115000 },
+      { name: "5G 프리미어 에센셜 (무제한)", price: 85000 },
+      { name: "5G 데이터 레귤러 (50GB)", price: 63000 },
+      { name: "5G 라이트+ (14GB)", price: 55000 },
+      { name: "5G 미니 (5GB)", price: 37000 }
+    ],
+    MVNO: [
+      { name: "직접 입력", price: 0 },
+      { name: "알뜰 무제한 (11GB+일2GB)", price: 33000 },
+      { name: "알뜰 실속 (15GB+1Mbps)", price: 22000 },
+      { name: "알뜰 라이트 (7GB+1Mbps)", price: 15400 },
+      { name: "알뜰 초저가 (3GB)", price: 8800 }
+    ]
+  };
+
+  let currentCarrier = "SKT";
+  let currentInst = 24;
+
+  // 초기화 실행
+  window.onload = function () {
+    const savedUser = sessionStorage.getItem("loggedInStaff");
+    if (savedUser && STAFF_ACCOUNTS[savedUser]) {
+      showApp(savedUser);
+    }
+    initDevices();
+    initPlans("SKT");
+    calculate();
+  };
+
+  // 로그인 처리
+  function handleLogin() {
+    const id = document.getElementById("login-id").value.trim();
+    const pw = document.getElementById("login-pw").value.trim();
+    const errEl = document.getElementById("login-error");
+
+    if (STAFF_ACCOUNTS[id] && STAFF_ACCOUNTS[id].pw === pw) {
+      sessionStorage.setItem("loggedInStaff", id);
+      errEl.style.display = "none";
+      showApp(id);
+    } else {
+      errEl.style.display = "block";
+    }
+  }
+
+  function showApp(id) {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app-screen").style.display = "block";
+    document.getElementById("welcome-text").textContent = STAFF_ACCOUNTS[id].name + "님 접속중";
+  }
+
+  function logout() {
+    sessionStorage.removeItem("loggedInStaff");
+    document.getElementById("app-screen").style.display = "none";
+    document.getElementById("login-screen").style.display = "flex";
+    document.getElementById("login-pw").value = "";
+  }
+
+  // 단말기/요금제 드롭다운 세팅
+  function initDevices() {
+    const sel = document.getElementById("device-select");
+    sel.innerHTML = DEVICES.map((d, i) => `<option value="${i}" ${i === 1 ? "selected" : ""}>${d.name}</option>`).join("");
+  }
+
+  function initPlans(carrier) {
+    const sel = document.getElementById("plan-select");
+    const list = PLANS[carrier];
+    sel.innerHTML = list.map((p, i) => `<option value="${i}" ${i === 3 ? "selected" : ""}>${p.name}</option>`).join("");
+    if (list[3]) {
+      document.getElementById("plan-price").value = list[3].price;
+    }
+  }
+
+  function selectCarrier(carrier, btn) {
+    currentCarrier = carrier;
+    document.querySelectorAll(".carrier-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    initPlans(carrier);
+
+    // 알뜰폰 선택 시 공시지원금 0원 처리
+    if (carrier === "MVNO") {
+      document.getElementById("public-subsidy").value = 0;
+      document.getElementById("extra-public-subsidy").value = 0;
+    }
+    calculate();
+  }
+
+  function onDeviceChange() {
+    const idx = document.getElementById("device-select").value;
+    const price = DEVICES[idx].price;
+    if (price > 0) {
+      document.getElementById("device-price").value = price;
+    }
+    calculate();
+  }
+
+  function onPlanChange() {
+    const idx = document.getElementById("plan-select").value;
+    const price = PLANS[currentCarrier][idx].price;
+    if (price > 0) {
+      document.getElementById("plan-price").value = price;
+    }
+    calculate();
+  }
+
+  function selectInst(months, btn) {
+    currentInst = months;
+    document.querySelectorAll(".inst-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    calculate();
+  }
+
+  // 공시지원금 15% 추가지원금 자동 계산
+  function autoAddSubsidy() {
+    const pub = Number(document.getElementById("public-subsidy").value) || 0;
+    document.getElementById("extra-public-subsidy").value = Math.floor(pub * 0.15);
+  }
+
+  // 원리금균등 할부 계산 (연 5.9% 이자)
+  function calcInstallment(principal, months) {
+    if (principal <= 0 || months === 0) {
+      return { monthly: 0, monthlyInterest: 0 };
+    }
+    const annualRate = 0.059;
+    const r = annualRate / 12;
+    const monthly = Math.round((principal * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1));
+    const totalInterest = Math.max(0, monthly * months - principal);
+    const monthlyInterest = Math.round(totalInterest / months);
+    return { monthly, monthlyInterest };
+  }
+
+  function fmt(num) {
+    return num.toLocaleString("ko-KR") + "원";
+  }
+
+  // 메인 계산 함수
+  function calculate() {
+    const devPrice = Number(document.getElementById("device-price").value) || 0;
+    const planPrice = Number(document.getElementById("plan-price").value) || 0;
+    const pubSub = Number(document.getElementById("public-subsidy").value) || 0;
+    const extraPubSub = Number(document.getElementById("extra-public-subsidy").value) || 0;
+    const storeDisc = Number(document.getElementById("store-discount").value) || 0;
+    const cashPrepay = Number(document.getElementById("cash-prepay").value) || 0;
+    const bundleDisc = Number(document.getElementById("bundle-discount").value) || 0;
+    const cardDisc = Number(document.getElementById("card-discount").value) || 0;
+
+    const etcSubTotal = storeDisc + cashPrepay;
+    const extraPlanDisc = bundleDisc + cardDisc;
+
+    // ① 공시지원금 계산
+    const pubSubTotal = pubSub + extraPubSub;
+    const pubPrincipal = Math.max(0, devPrice - pubSubTotal - etcSubTotal);
+    const pubInst = calcInstallment(pubPrincipal, currentInst);
+    const pubPlanMonthly = Math.max(0, planPrice - extraPlanDisc);
+    const pubTotal = pubInst.monthly + pubPlanMonthly;
+
+    document.getElementById("pub-dev-price").textContent = fmt(devPrice);
+    document.getElementById("pub-sub-total").textContent = "-" + fmt(pubSubTotal);
+    document.getElementById("pub-etc-sub").textContent = "-" + fmt(etcSubTotal);
+    document.getElementById("pub-principal").textContent = fmt(pubPrincipal);
+    document.getElementById("pub-dev-monthly").textContent = fmt(pubInst.monthly);
+    document.getElementById("pub-interest").textContent = "월 " + fmt(pubInst.monthlyInterest);
+    document.getElementById("pub-plan-base").textContent = fmt(planPrice);
+    document.getElementById("pub-plan-disc").textContent = "-" + fmt(extraPlanDisc);
+    document.getElementById("pub-plan-monthly").textContent = fmt(pubPlanMonthly);
+    document.getElementById("pub-total").textContent = fmt(pubTotal);
+
+    // ② 선택약정(25%) 계산 (알뜰폰은 선약 0원)
+    const conPrincipal = Math.max(0, devPrice - etcSubTotal);
+    const conInst = calcInstallment(conPrincipal, currentInst);
+    const con25Disc = currentCarrier === "MVNO" ? 0 : Math.floor(planPrice * 0.25);
+    const conPlanMonthly = Math.max(0, planPrice - con25Disc - extraPlanDisc);
+    const conTotal = conInst.monthly + conPlanMonthly;
+
+    document.getElementById("con-dev-price").textContent = fmt(devPrice);
+    document.getElementById("con-etc-sub").textContent = "-" + fmt(etcSubTotal);
+    document.getElementById("con-principal").textContent = fmt(conPrincipal);
+    document.getElementById("con-dev-monthly").textContent = fmt(conInst.monthly);
+    document.getElementById("con-interest").textContent = "월 " + fmt(conInst.monthlyInterest);
+    document.getElementById("con-plan-base").textContent = fmt(planPrice);
+    document.getElementById("con-25-disc").textContent = "-" + fmt(con25Disc);
+    document.getElementById("con-plan-disc").textContent = "-" + fmt(extraPlanDisc);
+    document.getElementById("con-plan-monthly").textContent = fmt(conPlanMonthly);
+    document.getElementById("con-total").textContent = fmt(conTotal);
+
+    // 유리한 조건 배지 표시 (24개월 기준 총 납부액 비교)
+    const boxPub = document.getElementById("box-public");
+    const boxCon = document.getElementById("box-contract");
+    boxPub.classList.remove("best");
+    boxCon.classList.remove("best");
+
+    const pub24Sum = pubPrincipal + (pubInst.monthlyInterest * currentInst) + (pubPlanMonthly * 24);
+    const con24Sum = conPrincipal + (conInst.monthlyInterest * currentInst) + (conPlanMonthly * 24);
+
+    if (pub24Sum <= con24Sum) {
+      boxPub.classList.add("best");
+    } else {
+      boxCon.classList.add("best");
+    }
+  }
+
+  // 카톡 상담 견적서 클립보드 복사
+  function copyEstimate() {
+    const devSel = document.getElementById("device-select");
+    const planSel = document.getElementById("plan-select");
+    const devName = devSel.options[devSel.selectedIndex].text;
+    const planName = planSel.options[planSel.selectedIndex].text;
+    const instText = currentInst === 0 ? "일시불" : currentInst + "개월 할부";
+
+    const text = `[📱 스마트폰 맞춤 상담 견적서]
+■ 통신사: ${currentCarrier}
+■ 단말기: ${devName} (출고가 ${document.getElementById("pub-dev-price").textContent})
+■ 요금제: ${planName}
+■ 할부조건: ${instText}
+
+① 공시지원금 선택 시
+- 할부원금: ${document.getElementById("pub-principal").textContent}
+- 월 예상 납부액: ${document.getElementById("pub-total").textContent}
+
+② 선택약정(25%) 선택 시
+- 할부원금: ${document.getElementById("con-principal").textContent}
+- 월 예상 납부액: ${document.getElementById("con-total").textContent}
+
+※ 부가세 및 할부이자(연 5.9%) 포함 금액입니다.`;
+
+    navigator.clipboard.writeText(text).then(() => {
+      alert("카카오톡 전송용 견적서가 복사되었습니다! 채팅창에 붙여넣기(Ctrl+V) 하세요.");
+    });
+  }
+
+  // 입력값 초기화
+  function resetForm() {
+    document.getElementById("store-discount").value = 0;
+    document.getElementById("cash-prepay").value = 0;
+    document.getElementById("bundle-discount").value = 0;
+    document.getElementById("card-discount").value = 0;
+    calculate();
+  }
+</script>
+</body>
+</html>
+
