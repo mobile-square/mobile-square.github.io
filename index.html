@@ -183,14 +183,14 @@
           </select>
         </div>
       </div>
-      <div class="form-row">
+            <div class="form-row">
         <div class="form-group">
           <label>매장 추가할인/선할인 (원)</label>
           <input type="number" id="store-discount" value="0" oninput="calculate()">
         </div>
         <div class="form-group">
-          <label>현금 선납금 (원)</label>
-          <input type="number" id="cash-prepay" value="0" oninput="calculate()">
+          <label>가족결합할인 선택</label>
+          <select id="family-bundle-select" onchange="onFamilyBundleChange()"></select>
         </div>
       </div>
       <div class="form-row">
@@ -456,18 +456,59 @@
       { name: "알뜰 초저가 (3GB)", price: 8800 }
     ]
   };
+    const FAMILY_BUNDLES = {
+    SKT: [
+      { name: "해당없음", rate: 0 },
+      { name: "온가족할인 0%", rate: 0 },
+      { name: "온가족할인 10%", rate: 0.10 },
+      { name: "온가족할인 30%", rate: 0.30 },
+      { name: "NEW 온가족플랜(22년10월8일부터 신규가입불가)", rate: 0 },
+      { name: "온가족프리(22년10월8일부터 신규가입불가)", rate: 0 },
+      { name: "요즘가족결합", rate: 0 },
+      { name: "요즘가족결합_무무선 결합", rate: 0 }
+    ],
+    KT: [
+      { name: "해당없음", rate: 0 },
+      { name: "구결합 10%", rate: 0.10 },
+      { name: "구결합 15%", rate: 0.15 },
+      { name: "구결합 20%", rate: 0.20 },
+      { name: "구결합 25%", rate: 0.25 },
+      { name: "구결합 30%", rate: 0.30 },
+      { name: "정액 결합할인", rate: 0 },
+      { name: "총액 결합할인", rate: 0 },
+      { name: "우리가족 무선할인", rate: 0 },
+      { name: "프리미엄 가족결합", rate: 0.25 },
+      { name: "프리미엄 싱글결합", rate: 0.25 }
+    ],
+    LGU: [
+      { name: "해당없음", rate: 0 },
+      { name: "투게더 결합", rate: 0 },
+      { name: "참쉬운 가족결합", rate: 0 },
+      { name: "가족 무한사랑(무무선)", rate: 0 },
+      { name: "가족무한사랑(유무선) (신규결합불가)", rate: 0 },
+      { name: "한방에HOME (신규결합불가)", rate: 0 },
+      { name: "한방에YO (신규결합불가)", rate: 0 }
+    ],
+    MVNO: [
+      { name: "해당없음", rate: 0 }
+    ]
+  };
+
   let currentCarrier = "SKT";
   let currentInst = 24;
 
-  window.onload = function () {
+   window.onload = function () {
     const savedUser = sessionStorage.getItem("loggedInStaff");
     if (savedUser && STAFF_ACCOUNTS[savedUser]) {
       showApp(savedUser);
     }
     initDevices();
     initPlans("SKT");
+    initFamilyBundles("SKT"); 
     calculate();
+    loadSheetData();
   };
+
 
   function handleLogin() {
     const id = document.getElementById("login-id").value.trim();
@@ -508,29 +549,42 @@
     if (list[3]) document.getElementById("plan-price").value = list[3].price;
   }
 
+    function initFamilyBundles(carrier) {
+    const sel = document.getElementById("family-bundle-select");
+    const list = FAMILY_BUNDLES[carrier] || FAMILY_BUNDLES.SKT;
+    sel.innerHTML = list.map((b, i) => `<option value="${i}">${b.name}</option>`).join("");
+    document.getElementById("bundle-discount").value = 0;
+  }
+
+  function onFamilyBundleChange() {
+    const idx = document.getElementById("family-bundle-select").value;
+    const list = FAMILY_BUNDLES[currentCarrier] || FAMILY_BUNDLES.SKT;
+    const bundle = list[idx];
+    const planPrice = Number(document.getElementById("plan-price").value) || 0;
+
+    if (bundle && bundle.rate > 0) {
+      document.getElementById("bundle-discount").value = Math.floor(planPrice * bundle.rate);
+    } else if (bundle && bundle.name === "해당없음") {
+      document.getElementById("bundle-discount").value = 0;
+    }
+    calculate();
+  }
+
   function selectCarrier(carrier, btn) {
     currentCarrier = carrier;
     document.querySelectorAll(".carrier-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     initPlans(carrier);
-    if (carrier === "MVNO") {
-      document.getElementById("public-subsidy").value = 0;
-      document.getElementById("extra-public-subsidy").value = 0;
-    }
-    calculate();
-  }
-
-  function onDeviceChange() {
-    const price = DEVICES[document.getElementById("device-select").value].price;
-    if (price > 0) document.getElementById("device-price").value = price;
-    calculate();
+    initFamilyBundles(carrier);
+    onDeviceChange();
   }
 
   function onPlanChange() {
     const price = PLANS[currentCarrier][document.getElementById("plan-select").value].price;
     if (price > 0) document.getElementById("plan-price").value = price;
-    calculate();
+    onFamilyBundleChange();
   }
+
 
   function selectInst(months, btn) {
     currentInst = months;
@@ -576,12 +630,10 @@
     const devPrice = Number(document.getElementById("device-price").value) || 0;
     const planPrice = Number(document.getElementById("plan-price").value) || 0;
     const pubSub = Number(document.getElementById("public-subsidy").value) || 0;
-    const storeDisc = Number(document.getElementById("store-discount").value) || 0;
-    const cashPrepay = Number(document.getElementById("cash-prepay").value) || 0;
+    const storeDisc = Number(document.getElementById("store-discount").value) || 0;    
     const bundleDisc = Number(document.getElementById("bundle-discount").value) || 0;
     const cardDisc = Number(document.getElementById("card-discount").value) || 0;
-
-    const etcSubTotal = storeDisc + cashPrepay;
+    const etcSubTotal = storeDisc;
     const extraPlanDisc = bundleDisc + cardDisc;
     const welfareDisc = getWelfareDiscount(planPrice);
 
@@ -666,10 +718,10 @@
     });
   }
 
-  function resetForm() {
+    function resetForm() {
     document.getElementById("welfare-select").value = "none";
+    document.getElementById("family-bundle-select").value = 0;
     document.getElementById("store-discount").value = 0;
-    document.getElementById("cash-prepay").value = 0;
     document.getElementById("bundle-discount").value = 0;
     document.getElementById("card-discount").value = 0;
     calculate();
@@ -691,7 +743,10 @@
     const devPrice = document.getElementById("pub-dev-price").textContent;
     const planBase = document.getElementById("pub-plan-base").textContent;
     const instMonths = currentInst === 0 ? "일시불" : currentInst + " 개월";
-    const bundleDisc = fmt(Number(document.getElementById("bundle-discount").value) || 0);
+    const fbSel = document.getElementById("family-bundle-select");
+    const fbName = fbSel.selectedIndex > 0 ? fbSel.options[fbSel.selectedIndex].text + " / " : "";
+    const bundleDisc = fbName + fmt(Number(document.getElementById("bundle-discount").value) || 0);
+
     const cardDisc = fmt(Number(document.getElementById("card-discount").value) || 0);
 
     let discType, pubSub, extraSub, etcSub, conDisc, principal, devMonthly, monthlyTotal;
