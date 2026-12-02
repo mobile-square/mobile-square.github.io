@@ -164,15 +164,23 @@
           <button class="inst-btn" onclick="selectInst(48, this)">48개월</button>
         </div>
       </div>
-      <div class="card-title" style="margin-top:24px;">2. 지원금 및 추가 할인</div>
+            <div class="card-title" style="margin-top:24px;">2. 지원금 및 추가 할인</div>
       <div class="form-row">
         <div class="form-group">
           <label>공시지원금 (원)</label>
-          <input type="number" id="public-subsidy" value="450000" oninput="autoAddSubsidy(); calculate();">
+          <input type="number" id="public-subsidy" value="450000" oninput="calculate()">
         </div>
         <div class="form-group">
-          <label>공시 추가지원금 (15% 자동)</label>
-          <input type="number" id="extra-public-subsidy" value="67500" oninput="calculate()">
+          <label>복지할인 대상 선택</label>
+          <select id="welfare-select" onchange="calculate()">
+            <option value="none">해당없음 (0원)</option>
+            <option value="rate35_disabled">장애등급 (기본료 35% 할인)</option>
+            <option value="rate35_merit">국가유공자 (기본료 35% 할인)</option>
+            <option value="max23650_second">차상위계층 (최대 23,650원)</option>
+            <option value="max28650_basic1">기초생활수급자-생계/의료 (최대 28,650원)</option>
+            <option value="max23650_basic2">기초생활수급자-주거/교육 (최대 23,650원)</option>
+            <option value="max12100_pension">기초연금 수급자 (최대 12,100원)</option>
+          </select>
         </div>
       </div>
       <div class="form-row">
@@ -199,11 +207,11 @@
     <div class="card">
       <div class="card-title">3. 할인 유형별 월 납부액 비교</div>
       <div class="compare-grid">
-        <div class="result-box" id="box-public">
+                <div class="result-box" id="box-public">
           <span class="badge">유리한 조건</span>
           <div class="res-header">① 공시지원금 할인</div>
           <div class="res-row"><span>출고가</span><span id="pub-dev-price">0원</span></div>
-          <div class="res-row"><span>공시+추가지원금</span><span id="pub-sub-total" style="color:#ef4444;">-0원</span></div>
+          <div class="res-row"><span>공시지원금</span><span id="pub-sub-total" style="color:#ef4444;">-0원</span></div>
           <div class="res-row"><span>매장할인/선납</span><span id="pub-etc-sub" style="color:#ef4444;">-0원</span></div>
           <div class="res-divider"></div>
           <div class="res-row"><strong>할부원금</strong><strong id="pub-principal">0원</strong></div>
@@ -211,6 +219,7 @@
           <div class="res-row sub"><span>(할부이자 연 5.9% 포함)</span><span id="pub-interest">월 0원</span></div>
           <div class="res-divider"></div>
           <div class="res-row"><span>월 기본료</span><span id="pub-plan-base">0원</span></div>
+          <div class="res-row"><span>복지할인</span><span id="pub-welfare-disc" style="color:#ef4444;">-0원</span></div>
           <div class="res-row"><span>결합/제휴카드 할인</span><span id="pub-plan-disc" style="color:#ef4444;">-0원</span></div>
           <div class="res-row"><strong>월 통신요금</strong><strong id="pub-plan-monthly">0원</strong></div>
           <div class="res-total">
@@ -218,7 +227,7 @@
             <span class="price" id="pub-total">0원</span>
           </div>
         </div>
-        <div class="result-box" id="box-contract">
+               <div class="result-box" id="box-contract">
           <span class="badge">유리한 조건</span>
           <div class="res-header">② 선택약정(25%) 할인</div>
           <div class="res-row"><span>출고가</span><span id="con-dev-price">0원</span></div>
@@ -231,6 +240,7 @@
           <div class="res-divider"></div>
           <div class="res-row"><span>월 기본료</span><span id="con-plan-base">0원</span></div>
           <div class="res-row"><span>선택약정 25% 할인</span><span id="con-25-disc" style="color:#ef4444;">-0원</span></div>
+          <div class="res-row"><span>복지할인</span><span id="con-welfare-disc" style="color:#ef4444;">-0원</span></div>
           <div class="res-row"><span>결합/제휴카드 할인</span><span id="con-plan-disc" style="color:#ef4444;">-0원</span></div>
           <div class="res-row"><strong>월 통신요금</strong><strong id="con-plan-monthly">0원</strong></div>
           <div class="res-total">
@@ -238,8 +248,7 @@
             <span class="price" id="con-total">0원</span>
           </div>
         </div>
-      </div>
-  
+      </div>  
         <div class="action-bar">
         <div class="action-bar">
         <button class="btn-copy" onclick="copyEstimate()">💬 카톡 견적 복사</button>
@@ -546,11 +555,27 @@
     return num.toLocaleString("ko-KR") + "원";
   }
 
+    function getWelfareDiscount(planPrice) {
+    const type = document.getElementById("welfare-select").value;
+    if (type === "rate35_disabled" || type === "rate35_merit") {
+      return Math.floor(planPrice * 0.35);
+    }
+    if (type === "max23650_second" || type === "max23650_basic2") {
+      return Math.min(planPrice, 23650);
+    }
+    if (type === "max28650_basic1") {
+      return Math.min(planPrice, 28650);
+    }
+    if (type === "max12100_pension") {
+      return Math.min(planPrice, 12100);
+    }
+    return 0;
+  }
+
   function calculate() {
     const devPrice = Number(document.getElementById("device-price").value) || 0;
     const planPrice = Number(document.getElementById("plan-price").value) || 0;
     const pubSub = Number(document.getElementById("public-subsidy").value) || 0;
-    const extraPubSub = Number(document.getElementById("extra-public-subsidy").value) || 0;
     const storeDisc = Number(document.getElementById("store-discount").value) || 0;
     const cashPrepay = Number(document.getElementById("cash-prepay").value) || 0;
     const bundleDisc = Number(document.getElementById("bundle-discount").value) || 0;
@@ -558,27 +583,31 @@
 
     const etcSubTotal = storeDisc + cashPrepay;
     const extraPlanDisc = bundleDisc + cardDisc;
+    const welfareDisc = getWelfareDiscount(planPrice);
 
-    const pubSubTotal = pubSub + extraPubSub;
-    const pubPrincipal = Math.max(0, devPrice - pubSubTotal - etcSubTotal);
+    // ① 공시지원금 계산
+    const pubPrincipal = Math.max(0, devPrice - pubSub - etcSubTotal);
     const pubInst = calcInstallment(pubPrincipal, currentInst);
-    const pubPlanMonthly = Math.max(0, planPrice - extraPlanDisc);
+    const pubPlanMonthly = Math.max(0, planPrice - welfareDisc - extraPlanDisc);
     const pubTotal = pubInst.monthly + pubPlanMonthly;
 
     document.getElementById("pub-dev-price").textContent = fmt(devPrice);
-    document.getElementById("pub-sub-total").textContent = "-" + fmt(pubSubTotal);
+    document.getElementById("pub-sub-total").textContent = "-" + fmt(pubSub);
     document.getElementById("pub-etc-sub").textContent = "-" + fmt(etcSubTotal);
     document.getElementById("pub-principal").textContent = fmt(pubPrincipal);
     document.getElementById("pub-dev-monthly").textContent = fmt(pubInst.monthly);
     document.getElementById("pub-interest").textContent = "월 " + fmt(pubInst.monthlyInterest);
     document.getElementById("pub-plan-base").textContent = fmt(planPrice);
+    document.getElementById("pub-welfare-disc").textContent = "-" + fmt(welfareDisc);
     document.getElementById("pub-plan-disc").textContent = "-" + fmt(extraPlanDisc);
     document.getElementById("pub-plan-monthly").textContent = fmt(pubPlanMonthly);
     document.getElementById("pub-total").textContent = fmt(pubTotal);
+
+    // ② 선택약정(25%) 계산
     const conPrincipal = Math.max(0, devPrice - etcSubTotal);
     const conInst = calcInstallment(conPrincipal, currentInst);
     const con25Disc = currentCarrier === "MVNO" ? 0 : Math.floor(planPrice * 0.25);
-    const conPlanMonthly = Math.max(0, planPrice - con25Disc - extraPlanDisc);
+    const conPlanMonthly = Math.max(0, planPrice - con25Disc - welfareDisc - extraPlanDisc);
     const conTotal = conInst.monthly + conPlanMonthly;
 
     document.getElementById("con-dev-price").textContent = fmt(devPrice);
@@ -588,10 +617,12 @@
     document.getElementById("con-interest").textContent = "월 " + fmt(conInst.monthlyInterest);
     document.getElementById("con-plan-base").textContent = fmt(planPrice);
     document.getElementById("con-25-disc").textContent = "-" + fmt(con25Disc);
+    document.getElementById("con-welfare-disc").textContent = "-" + fmt(welfareDisc);
     document.getElementById("con-plan-disc").textContent = "-" + fmt(extraPlanDisc);
     document.getElementById("con-plan-monthly").textContent = fmt(conPlanMonthly);
     document.getElementById("con-total").textContent = fmt(conTotal);
 
+    // 유리한 조건 배지 표시
     const boxPub = document.getElementById("box-public");
     const boxCon = document.getElementById("box-contract");
     boxPub.classList.remove("best");
@@ -635,13 +666,15 @@
     });
   }
 
-        function resetForm() {
+  function resetForm() {
+    document.getElementById("welfare-select").value = "none";
     document.getElementById("store-discount").value = 0;
     document.getElementById("cash-prepay").value = 0;
     document.getElementById("bundle-discount").value = 0;
     document.getElementById("card-discount").value = 0;
     calculate();
   }
+
 
   function printForm(type) {
     const logoMap = {
