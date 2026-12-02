@@ -642,8 +642,7 @@
     document.getElementById("card-discount").value = 0;
     calculate();
   }
-    function printForm(type) {
-    // 1. 통신사 로고 및 양식 제목 변경
+      function printForm(type) {
     const logoMap = {
       SKT: { logo: "SK telecom", title: "T폼 신청서 사전 양식", color: "#e11d48" },
       KT: { logo: "KT", title: "개통 신청서 사전 양식", color: "#dc2626" },
@@ -651,60 +650,106 @@
       MVNO: { logo: "알뜰폰(MVNO)", title: "가입 신청서 사전 양식", color: "#059669" }
     };
     const info = logoMap[currentCarrier] || logoMap.SKT;
-    const logoEl = document.getElementById("p-carrier-logo");
-    logoEl.textContent = info.logo;
-    logoEl.style.color = info.color;
-    document.getElementById("p-form-title").textContent = info.title;
-
-    // 2. 단말기 및 요금제 기본 정보 세팅
     const devSel = document.getElementById("device-select");
     const planSel = document.getElementById("plan-select");
-    document.getElementById("p-dev-name").textContent = devSel.options[devSel.selectedIndex].text;
-    document.getElementById("p-plan-name").textContent = planSel.options[planSel.selectedIndex].text;
-    document.getElementById("p-dev-price").textContent = document.getElementById("pub-dev-price").textContent;
-    document.getElementById("p-plan-base").textContent = document.getElementById("pub-plan-base").textContent;
-    document.getElementById("p-inst-months").textContent = currentInst === 0 ? "일시불" : currentInst + " 개월";
+    const devName = devSel.options[devSel.selectedIndex].text;
+    const planName = planSel.options[planSel.selectedIndex].text;
+    const devPrice = document.getElementById("pub-dev-price").textContent;
+    const planBase = document.getElementById("pub-plan-base").textContent;
+    const instMonths = currentInst === 0 ? "일시불" : currentInst + " 개월";
+    const bundleDisc = fmt(Number(document.getElementById("bundle-discount").value) || 0);
+    const cardDisc = fmt(Number(document.getElementById("card-discount").value) || 0);
 
-    const bundleDisc = Number(document.getElementById("bundle-discount").value) || 0;
-    const cardDisc = Number(document.getElementById("card-discount").value) || 0;
-    document.getElementById("p-bundle-disc").textContent = fmt(bundleDisc);
-    document.getElementById("p-card-disc").textContent = fmt(cardDisc);
-
-    // 3. 공시지원금 vs 선택약정 기준 금액 채우기
+    let discType, pubSub, extraSub, etcSub, conDisc, principal, devMonthly, monthlyTotal;
     if (type === "public") {
-      document.getElementById("p-discount-type").textContent = "공시지원금 기준";
-      document.getElementById("p-pub-sub").textContent = fmt(Number(document.getElementById("public-subsidy").value) || 0);
-      document.getElementById("p-extra-sub").textContent = fmt(Number(document.getElementById("extra-public-subsidy").value) || 0);
-      document.getElementById("p-etc-sub").textContent = document.getElementById("pub-etc-sub").textContent.replace("-", "");
-      document.getElementById("p-con-disc").textContent = "0원 (미적용)";
-      document.getElementById("p-principal").textContent = document.getElementById("pub-principal").textContent;
-      document.getElementById("p-dev-monthly").textContent = document.getElementById("pub-dev-monthly").textContent;
-      document.getElementById("p-monthly-total").textContent = document.getElementById("pub-total").textContent;
+      discType = "공시지원금 기준";
+      pubSub = fmt(Number(document.getElementById("public-subsidy").value) || 0);
+      extraSub = fmt(Number(document.getElementById("extra-public-subsidy").value) || 0);
+      etcSub = document.getElementById("pub-etc-sub").textContent.replace("-", "");
+      conDisc = "0원 (미적용)";
+      principal = document.getElementById("pub-principal").textContent;
+      devMonthly = document.getElementById("pub-dev-monthly").textContent;
+      monthlyTotal = document.getElementById("pub-total").textContent;
     } else {
-      document.getElementById("p-discount-type").textContent = "선택약정(25%) 기준";
-      document.getElementById("p-pub-sub").textContent = "0원 (미적용)";
-      document.getElementById("p-extra-sub").textContent = "0원 (미적용)";
-      document.getElementById("p-etc-sub").textContent = document.getElementById("con-etc-sub").textContent.replace("-", "");
-      document.getElementById("p-con-disc").textContent = document.getElementById("con-25-disc").textContent.replace("-", "");
-      document.getElementById("p-principal").textContent = document.getElementById("con-principal").textContent;
-      document.getElementById("p-dev-monthly").textContent = document.getElementById("con-dev-monthly").textContent;
-      document.getElementById("p-monthly-total").textContent = document.getElementById("con-total").textContent;
+      discType = "선택약정(25%) 기준";
+      pubSub = "0원 (미적용)";
+      extraSub = "0원 (미적용)";
+      etcSub = document.getElementById("con-etc-sub").textContent.replace("-", "");
+      conDisc = document.getElementById("con-25-disc").textContent.replace("-", "");
+      principal = document.getElementById("con-principal").textContent;
+      devMonthly = document.getElementById("con-dev-monthly").textContent;
+      monthlyTotal = document.getElementById("con-total").textContent;
     }
 
-    // 4. 로그인한 판매자 이름 및 오늘 날짜 자동 기입
     const loggedId = sessionStorage.getItem("loggedInStaff");
     const staffName = (loggedId && STAFF_ACCOUNTS[loggedId]) ? STAFF_ACCOUNTS[loggedId].name : "담당자";
-    document.getElementById("p-staff-name").textContent = staffName;
-
     const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, "0");
-    const dd = String(now.getDate()).padStart(2, "0");
-    document.getElementById("p-today-date").textContent = `${yyyy} . ${mm} . ${dd}`;
+    const todayStr = `${now.getFullYear()} . ${String(now.getMonth() + 1).padStart(2, "0")} . ${String(now.getDate()).padStart(2, "0")}`;
 
-    // 5. 인쇄 창 호출
-    window.print();
+    const win = window.open("", "_blank", "width=900,height=1100");
+    win.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>신청서 인쇄</title>
+    <style>
+      @page { size: A4 portrait; margin: 8mm; }
+      body { font-family: 'Malgun Gothic', sans-serif; color: #111; margin: 0; padding: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .p-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #ea580c; padding-bottom: 8px; margin-bottom: 10px; }
+      .p-header h1 { margin: 0; font-size: 22px; font-weight: 900; }
+      .p-notice { font-size: 9px; color: #666; margin-top: 3px; }
+      .p-top-checks { font-size: 11px; border: 1px solid #ccc; padding: 5px 10px; line-height: 1.6; }
+      .p-section { display: flex; border: 1px solid #999; margin-bottom: 8px; }
+      .p-side-label { width: 34px; background: #ea580c; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; letter-spacing: 3px; padding: 6px 0; }
+      .p-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      .p-table th, .p-table td { border: 1px solid #cbd5e1; padding: 5px 8px; text-align: left; }
+      .p-table th { background: #f8fafc; color: #334155; font-weight: 700; width: 15%; }
+      .p-table td { width: 18%; }
+      .p-num { text-align: right !important; font-weight: 700; font-size: 12px; }
+      .p-highlight { background: #fff7ed !important; font-weight: 800; font-size: 13px; color: #c2410c; }
+      .p-memo-box { width: 100%; height: 95px; padding: 8px; }
+      .p-footer { border: 2px solid #999; padding: 10px 14px; font-size: 13px; font-weight: 700; margin-top: 6px; }
+      .p-footer-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    </style></head><body>
+    <div class="p-header">
+      <div><h1><span style="color:${info.color};margin-right:8px;">${info.logo}</span>${info.title}</h1>
+      <div class="p-notice">※ 본 양식은 매장 상담용 사전 접수 양식이며, 고객 정보가 기입된 본 문서는 개통 완료 후 즉시 파기됩니다.</div></div>
+      <div class="p-top-checks"><div><strong>업무구분</strong> &nbsp; □ 신규 &nbsp; □ 번호이동 &nbsp; □ 기기변경</div>
+      <div><strong>고객구분</strong> &nbsp; □ 성인 &nbsp; □ 미성년자</div><div><strong>신청고객</strong> &nbsp; □ 본인 &nbsp; □ 대리인 &nbsp; □ 법정대리인</div></div>
+    </div>
+    <div class="p-section"><div class="p-side-label">고객정보</div><table class="p-table">
+      <tr><th>* 고객명</th><td></td><th>* 주민등록번호</th><td colspan="3"></td></tr>
+      <tr><th>* 개통번호</th><td></td><th>* 연락처</th><td></td><th>* 이메일(선택)</th><td></td></tr>
+      <tr><th>* 주소</th><td colspan="5"></td></tr>
+      <tr><th>* 요금납부방법</th><td colspan="5">□ 계좌 &nbsp;&nbsp; □ 카드 &nbsp;&nbsp; □ 지로</td></tr>
+      <tr><th>* 은행명(카드명)</th><td></td><th>* 계좌번호(카드번호)</th><td></td><th>* 유효기간</th><td>&nbsp;&nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;&nbsp;년</td></tr>
+      <tr><th>* 예금주(카드주)</th><td></td><th>* 생년월일</th><td></td><th>* 관계</th><td></td></tr>
+      <tr><th>* 청구서수령방법</th><td colspan="5">□ 문자(MMS) &nbsp;&nbsp; □ 이메일 &nbsp;&nbsp; □ 우편</td></tr>
+      <tr><th>* 이전통신사</th><td colspan="5">□ SKT &nbsp;&nbsp; □ KT &nbsp;&nbsp; □ LGU+ &nbsp;&nbsp; □ MVNO ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</td></tr>
+      <tr><th rowspan="2">* 미성년자인 경우<br>법정 대리인</th><th>* 성명</th><td></td><th>* 생년월일</th><td colspan="2"></td></tr>
+      <tr><th>* 연락처</th><td></td><th>* 관계</th><td colspan="2"></td></tr>
+    </table></div>
+    <div class="p-section"><div class="p-side-label">상담정보</div><table class="p-table">
+      <tr><th colspan="2" style="background:#f1f5f9;">| 단말기 정보 (${discType})</th><th colspan="2" style="background:#f1f5f9;">| 요금 정보</th><th class="p-highlight">월 납부요금</th><td class="p-num p-highlight">${monthlyTotal}</td></tr>
+      <tr><th>단말기 모델명</th><td colspan="2" style="font-weight:700;">${devName}</td><th>요금제명</th><td colspan="2" style="font-weight:700;">${planName}</td></tr>
+      <tr><th>일련번호</th><td colspan="2"></td><th>기본료(월정액)</th><td colspan="2" class="p-num">${planBase}</td></tr>
+      <tr><th>출고가</th><td colspan="2" class="p-num">${devPrice}</td><th>약정/할부개월</th><td colspan="2" class="p-num">${instMonths}</td></tr>
+      <tr><th>공시지원금</th><td colspan="2" class="p-num">${pubSub}</td><th>선택약정(25%)</th><td colspan="2" class="p-num">${conDisc}</td></tr>
+      <tr><th>추가지원금(15%)</th><td colspan="2" class="p-num">${extraSub}</td><th>결합할인</th><td colspan="2" class="p-num">${bundleDisc}</td></tr>
+      <tr><th>매장할인/선납</th><td colspan="2" class="p-num">${etcSub}</td><th>제휴카드 할인</th><td colspan="2" class="p-num">${cardDisc}</td></tr>
+      <tr><th class="p-highlight">할부원금</th><td colspan="2" class="p-num p-highlight">${principal}</td><th>월 단말기 할부금</th><td colspan="2" class="p-num">${devMonthly}</td></tr>
+    </table></div>
+    <div class="p-section"><div class="p-side-label">부가정보</div><table class="p-table">
+      <tr><th>보험</th><td colspan="2"></td><th>중고보상 프로그램</th><td colspan="2"></td></tr>
+      <tr><th>부가서비스</th><td colspan="5"></td></tr>
+      <tr><th>유심</th><td colspan="2">□ 즉납 &nbsp; □ 대납 &nbsp; □ 후납 &nbsp; □ 재사용</td><th>유심 일련번호</th><td colspan="2"></td></tr>
+    </table></div>
+    <div class="p-section"><div class="p-side-label">메모</div><div class="p-memo-box"></div></div>
+    <div class="p-footer">
+      <div class="p-footer-row"><span>판매점 &nbsp;&nbsp;&nbsp;&nbsp; 휴대폰광장</span><span>판매자 &nbsp;&nbsp;&nbsp;&nbsp; ${staffName}</span><span>고객명 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (서명)</span></div>
+      <div class="p-footer-row" style="margin-bottom:0;"><span>판매점 연락처 &nbsp;&nbsp; 063-452-4288</span><span>${todayStr}</span></div>
+    </div>
+    <script>window.onload = function() { window.print(); };<\/script>
+    </body></html>`);
+    win.document.close();
   }
+
 
 </script>
 </body>
