@@ -78,12 +78,19 @@
   </header>
   <div class="grid-container">
     <div class="card">
-      <div class="card-title">1. 단말기 및 요금제 조건</div>
-      <div class="carrier-tabs">
+            <div class="card-title">1. 단말기 및 요금제 조건</div>
+      <div class="carrier-tabs" style="grid-template-columns: repeat(3, 1fr);">
         <button class="carrier-btn active" onclick="selectCarrier('SKT', this)">SKT</button>
         <button class="carrier-btn" onclick="selectCarrier('KT', this)">KT</button>
         <button class="carrier-btn" onclick="selectCarrier('LGU', this)">LGU+</button>
-        <button class="carrier-btn" onclick="selectCarrier('MVNO', this)">알뜰폰</button>
+      </div>
+      <div class="form-group">
+        <label>가입유형</label>
+        <div class="installment-group" style="grid-template-columns: repeat(3, 1fr);">
+          <button class="inst-btn reg-btn" onclick="selectRegType('신규가입', this)">신규가입</button>
+          <button class="inst-btn reg-btn active" onclick="selectRegType('번호이동', this)">번호이동</button>
+          <button class="inst-btn reg-btn" onclick="selectRegType('기기변경', this)">기기변경</button>
+        </div>
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -358,8 +365,17 @@
       { name: "해당없음", type: "none" }
     ]
   };
-  let currentCarrier = "SKT";
+    let currentCarrier = "SKT";
+  let currentRegType = "번호이동";
   let currentInst = 24;
+
+  function selectRegType(type, btn) {
+    currentRegType = type;
+    document.querySelectorAll(".reg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    calculate();
+  }
+
 
   window.onload = function () {
     const savedUser = sessionStorage.getItem("loggedInStaff");
@@ -626,7 +642,7 @@
     const instText = currentInst === 0 ? "일시불" : currentInst + "개월 할부";
 
     const text = `[📱 스마트폰 맞춤 상담 견적서]
-■ 통신사: ${currentCarrier}
+■ 통신사 / 유형: ${currentCarrier} (${currentRegType})
 ■ 단말기: ${devName} (출고가 ${document.getElementById("pub-dev-price").textContent})
 ■ 요금제: ${planName}
 ■ 할부조건: ${instText}
@@ -732,7 +748,7 @@
       <div><h1><span style="color:${info.color};margin-right:10px;">${info.logo}</span>${info.title}</h1>
       <div class="p-notice">※ 본 양식은 매장 상담용 사전 접수 양식이며, 고객 정보가 기입된 본 문서는 개통 완료 후 즉시 파기됩니다.</div></div>
       <div class="p-top-checks">
-        <div><span class="lbl">업무구분</span> □ 신규 &nbsp; □ 번호이동 &nbsp; □ 기기변경</div>
+               <div><span class="lbl">업무구분</span> ${currentRegType === "신규가입" ? "☑" : "□"} 신규 &nbsp; ${currentRegType === "번호이동" ? "☑" : "□"} 번호이동 &nbsp; ${currentRegType === "기기변경" ? "☑" : "□"} 기기변경</div>
         <div><span class="lbl">고객구분</span> □ 성인 &nbsp; □ 미성년자</div>
         <div><span class="lbl">신청고객</span> □ 본인 &nbsp; □ 대리인 &nbsp; □ 법정대리인</div>
       </div>
