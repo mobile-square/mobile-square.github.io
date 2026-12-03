@@ -569,64 +569,69 @@
     }
   }
 
-      async function loadAllSheets() {
+        function handleSheetJSON(carrier, data) {
+    try {
+      const rows = data.table.rows.map(r =>
+        (r.c || []).map(cell => (cell && cell.v !== null && cell.v !== undefined) ? String(cell.v).trim() : "")
+      );
+
+      // 1행(인덱스 0): 요금제, 2행(인덱스 1): 월요금, 4행(인덱스 3)부터 데이터
+      const planNamesRow = rows[0] || [];
+      const planPricesRow = rows[1] || [];
+
+      const plans = [{ name: "직접 입력", price: 0, colIdx: -1 }];
+      for (let c = 3; c < planNamesRow.length; c++) {
+        const pName = planNamesRow[c];
+        if (!pName) continue;
+        const pPrice = Number((planPricesRow[c] || "").replace(/[^0-9]/g, "")) || 0;
+        plans.push({
+          name: pPrice > 0 ? `${pName} (${pPrice.toLocaleString()}원)` : pName,
+          price: pPrice,
+          colIdx: c
+        });
+      }
+
+      const modelsMap = {};
+      const modelList = [{ name: "직접 입력", price: 0 }];
+
+      for (let r = 3; r < rows.length; r++) {
+        const row = rows[r];
+        if (!row || row.length < 4) continue;
+        const modelName = row[0];
+        const devPrice = Number((row[1] || "").replace(/[^0-9]/g, "")) || 0;
+        const regType = (row[2] || "").replace(/\s/g, "");
+        if (!modelName || !regType) continue;
+
+        if (!modelsMap[modelName]) {
+          modelsMap[modelName] = { price: devPrice, subsidies: {} };
+          modelList.push({ name: modelName, price: devPrice });
+        }
+        modelsMap[modelName].subsidies[regType] = row;
+      }
+
+      if (modelList.length > 1) {
+        SHEET_DB[carrier] = { plans, modelsMap, modelList };
+        if (carrier === currentCarrier) {
+          initDevices();
+          initPlans(currentCarrier);
+          onDeviceChange();
+        }
+      }
+    } catch (e) {
+      alert(carrier + " 데이터 처리 오류: " + e.message);
+    }
+  }
+
+  window.cb_SKT = function(data) { handleSheetJSON("SKT", data); };
+  window.cb_KT  = function(data) { handleSheetJSON("KT", data); };
+  window.cb_LGU = function(data) { handleSheetJSON("LGU", data); };
+
+  function loadAllSheets() {
     for (const carrier of ["SKT", "KT", "LGU"]) {
       const tabName = SHEET_TABS[carrier];
-      const url = `https://google.com{SHEET_ID}/gviz/tq?tqx=out:json&headers=0&sheet=${encodeURIComponent(tabName)}`;
-      try {
-        const res = await fetch(url);
-        const text = await res.text();
-        const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
-        const data = JSON.parse(jsonStr);
-        const rows = data.table.rows.map(r =>
-          (r.c || []).map(cell => (cell && cell.v !== null && cell.v !== undefined) ? String(cell.v).trim() : "")
-        );
-
-        // 1행(인덱스 0): 요금제, 2행(인덱스 1): 월요금, 4행(인덱스 3)부터 데이터
-        const planNamesRow = rows[0] || [];
-        const planPricesRow = rows[1] || [];
-
-        const plans = [{ name: "직접 입력", price: 0, colIdx: -1 }];
-        for (let c = 3; c < planNamesRow.length; c++) {
-          const pName = planNamesRow[c];
-          if (!pName) continue;
-          const pPrice = Number((planPricesRow[c] || "").replace(/[^0-9]/g, "")) || 0;
-          plans.push({
-            name: pPrice > 0 ? `${pName} (${pPrice.toLocaleString()}원)` : pName,
-            price: pPrice,
-            colIdx: c
-          });
-        }
-
-        const modelsMap = {};
-        const modelList = [{ name: "직접 입력", price: 0 }];
-
-        for (let r = 3; r < rows.length; r++) {
-          const row = rows[r];
-          if (!row || row.length < 4) continue;
-          const modelName = row[0];
-          const devPrice = Number((row[1] || "").replace(/[^0-9]/g, "")) || 0;
-          const regType = (row[2] || "").replace(/\s/g, "");
-          if (!modelName || !regType) continue;
-
-          if (!modelsMap[modelName]) {
-            modelsMap[modelName] = { price: devPrice, subsidies: {} };
-            modelList.push({ name: modelName, price: devPrice });
-          }
-          modelsMap[modelName].subsidies[regType] = row;
-        }
-
-        if (modelList.length > 1) {
-          SHEET_DB[carrier] = { plans, modelsMap, modelList };
-          if (carrier === currentCarrier) {
-            initDevices();
-            initPlans(currentCarrier);
-            onDeviceChange();
-          }
-        }
-      } catch (e) {
-        alert(carrier + " 시트 오류: " + e.message);
-      }
+      const script = document.createElement("script");
+      script.src = `https://google.com{SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:cb_${carrier}&headers=0&sheet=${encodeURIComponent(tabName)}`;
+      document.body.appendChild(script);
     }
   }
 
