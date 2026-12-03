@@ -869,6 +869,27 @@
     }
   }
 
+    function onDiscModeChange() {
+    const mode = document.querySelector('input[name="disc-mode"]:checked').value;
+    const grid = document.querySelector(".compare-grid");
+    const boxPub = document.getElementById("box-public");
+    const boxCon = document.getElementById("box-contract");
+
+    if (mode === "public") {
+      boxPub.style.display = "block";
+      boxCon.style.display = "none";
+      grid.style.gridTemplateColumns = "1fr";
+    } else if (mode === "contract") {
+      boxPub.style.display = "none";
+      boxCon.style.display = "block";
+      grid.style.gridTemplateColumns = "1fr";
+    } else {
+      boxPub.style.display = "block";
+      boxCon.style.display = "block";
+      grid.style.gridTemplateColumns = "";
+    }
+  }
+
   function calculate() {
     const devPrice = Number(document.getElementById("device-price").value) || 0;
     const planPrice = Number(document.getElementById("plan-price").value) || 0;
@@ -886,6 +907,7 @@
     const insPrice = Number(document.getElementById("insurance-price").value) || 0;
     const isIncluded = document.getElementById("include-vas-ins").checked;
     const vasInsTotal = isIncluded ? (vasTotal + insPrice) : 0;
+
 
     const vasInsTotal = vasTotal + insPrice;
 
