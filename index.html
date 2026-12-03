@@ -255,11 +255,7 @@
     "staff5": { pw: "5555", name: "직원5", store: "휴대폰광장 5호점", phone: "063-444-9999" }
   };
 
-  const SHEET_CSV_URLS = {
-    SKT: "https://google.com",
-    KT:  "https://google.com",
-    LGU: "https://google.com"
-  };
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyqkVilk6JskBYTpEsBrDyvFrrsKC0VK9EiLFbBy4WqlkZZDuoTkdVrmQrSZKA_2mzC/exec";
 
   let SHEET_DB = { SKT: null, KT: null, LGU: null };
 
@@ -499,19 +495,22 @@
     });
   }
 
-  async function loadAllSheets() {
+    async function loadAllSheets() {
     try {
+      const res = await fetch(APPS_SCRIPT_URL, { redirect: "follow" });
+      const text = await res.text();
+      const allData = JSON.parse(text);
+      const tabMap = { SKT: "SK공시", KT: "KT공시", LGU: "LG공시" };
+
       for (const carrier of ["SKT", "KT", "LGU"]) {
-        const res = await fetch(SHEET_CSV_URLS[carrier]);
-        if (!res.ok) continue;
-        const rows = parseCSV(await res.text());
+        const rows = allData[tabMap[carrier]];
         if (!rows || rows.length < 4) continue;
 
         const plans = [{ name: "직접 입력", price: 0, colIdx: -1 }];
         for (let c = 3; c < rows[0].length; c++) {
           const pName = rows[0][c];
           if (!pName) continue;
-          const pPrice = Number((rows[1][c] || "").replace(/[^0-9]/g, "")) || 0;
+          const pPrice = Number(String(rows[1][c] || "").replace(/[^0-9]/g, "")) || 0;
           plans.push({
             name: pPrice > 0 ? `${pName} (${pPrice.toLocaleString()}원)` : pName,
             price: pPrice,
@@ -523,8 +522,8 @@
         const modelList = [{ name: "직접 입력", price: 0 }];
         for (let r = 3; r < rows.length; r++) {
           const [modelName, rawPrice, rawReg] = rows[r];
-          const devPrice = Number((rawPrice || "").replace(/[^0-9]/g, "")) || 0;
-          const regType = (rawReg || "").replace(/\s/g, "");
+          const devPrice = Number(String(rawPrice || "").replace(/[^0-9]/g, "")) || 0;
+          const regType = String(rawReg || "").replace(/\s/g, "");
           if (!modelName || !regType) continue;
           if (!modelsMap[modelName]) {
             modelsMap[modelName] = { price: devPrice, subsidies: {} };
