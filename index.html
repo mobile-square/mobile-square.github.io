@@ -236,7 +236,7 @@
           </div>
         </div>
       </div>
-    <div style="margin-top:18px; border:1.5px solid #cbd5e1; border-radius:12px; overflow:hidden; background:#fff;">
+      <div style="margin-top:18px; border:1.5px solid #cbd5e1; border-radius:12px; overflow:hidden; background:#fff;">
         <div style="background:#1e293b; color:#fff; padding:10px 16px; font-size:14.5px; font-weight:800; display:flex; justify-content:space-between; align-items:center;">
           <span>🔄 요금제 변경 시 월 예상 납부액</span>
           <label style="margin:0; font-size:12.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px; color:#cbd5e1;">
@@ -279,6 +279,7 @@
           </div>
         </div>
       </div>
+
       <div class="action-bar">
         <button class="btn-copy" onclick="copyEstimate()">💬 카톡 견적 복사</button>
         <button class="btn-print" onclick="printForm()">🖨️ 신청서 인쇄</button>
@@ -297,7 +298,7 @@
     "staff5": { pw: "5555", name: "직원5", store: "휴대폰광장 5호점", phone: "063-444-9999" }
   };
 
-  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyqkVilk6JskBYTpEsBrDyvFrrsKC0VK9EiLFbBy4WqlkZZDuoTkdVrmQrSZKA_2mzC/exec";
+  const APPS_SCRIPT_URL = "https://google.com";
 
   let SHEET_DB = { SKT: null, KT: null, LGU: null };
 
@@ -516,28 +517,7 @@
     document.getElementById("login-screen").style.display = "flex";
     document.getElementById("login-pw").value = "";
   }
-  function parseCSV(text) {
-    return text.trim().split(/\r?\n/).map(line => {
-      const cells = [];
-      let cur = "", inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-          else inQuotes = !inQuotes;
-        } else if (ch === ',' && !inQuotes) {
-          cells.push(cur.trim());
-          cur = "";
-        } else {
-          cur += ch;
-        }
-      }
-      cells.push(cur.trim());
-      return cells;
-    });
-  }
-
-    async function loadAllSheets() {
+  async function loadAllSheets() {
     try {
       const res = await fetch(APPS_SCRIPT_URL, { redirect: "follow" });
       const text = await res.text();
@@ -602,11 +582,12 @@
     sel.innerHTML = list.map((p, i) => `<option value="${i}" ${i === defaultIdx ? "selected" : ""}>${p.name}</option>`).join("");
     if (list[defaultIdx] && list[defaultIdx].price > 0) {
       document.getElementById("plan-price").value = list[defaultIdx].price;
-        const chgSel = document.getElementById("chg-plan-select");
+    }
+    const chgSel = document.getElementById("chg-plan-select");
     if (chgSel) {
       chgSel.innerHTML = list.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
       document.getElementById("chg-plan-price").value = 0;
-       }
+    }
   }
 
   function initFamilyBundles(carrier) {
@@ -634,7 +615,6 @@
     insSel.innerHTML = insList.map((ins, i) => `<option value="${i}">${ins.name} (${fmt(ins.price)})</option>`).join("");
     document.getElementById("insurance-price").value = 0;
   }
-
   function onVasChange() {
     const list = VAS_DATA[currentCarrier] || [];
     const checked = document.querySelectorAll(".vas-chk:checked");
@@ -659,6 +639,7 @@
     document.getElementById("insurance-price").value = ins ? ins.price : 0;
     calculate();
   }
+
   function onFamilyBundleChange() {
     const idx = document.getElementById("family-bundle-select").value;
     const list = FAMILY_BUNDLES[currentCarrier] || FAMILY_BUNDLES.SKT;
@@ -678,7 +659,6 @@
     }
     calcFamilyBundleDiscount();
   }
-
   function calcFamilyBundleDiscount() {
     const idx = document.getElementById("family-bundle-select").value;
     const list = FAMILY_BUNDLES[currentCarrier] || FAMILY_BUNDLES.SKT;
@@ -743,7 +723,7 @@
     const regKey = currentRegType.replace(/\s/g, "");
     const targetRow = modelData.subsidies[regKey];
     if (targetRow) {
-      const subVal = Number((targetRow[planItem.colIdx] || "").replace(/[^0-9]/g, "")) || 0;
+      const subVal = Number(String(targetRow[planItem.colIdx] || "").replace(/[^0-9]/g, "")) || 0;
       document.getElementById("public-subsidy").value = subVal;
     }
   }
@@ -791,8 +771,8 @@
     grid.style.gridTemplateColumns = "1fr";
     boxPub.style.display = mode === "public" ? "block" : "none";
     boxCon.style.display = mode === "contract" ? "block" : "none";
+    calcPlanChange();
   }
-
   function calcInstallment(principal, months) {
     if (principal <= 0 || months === 0) return { monthly: 0, monthlyInterest: 0 };
     const r = 0.059 / 12;
@@ -813,6 +793,7 @@
     if (type === "max12100_pension") return Math.min(planPrice, 12100);
     return 0;
   }
+
   function calculate() {
     const devPrice = Number(document.getElementById("device-price").value) || 0;
     const planPrice = Number(document.getElementById("plan-price").value) || 0;
@@ -852,7 +833,6 @@
     document.getElementById("pub-plan-monthly").textContent = fmt(pubPlanMonthly);
     document.getElementById("pub-vas-ins").textContent = "+" + fmt(vasInsTotal);
     document.getElementById("pub-total").textContent = fmt(pubTotal);
-
     const conPrincipal = Math.max(0, devPrice - etcSubTotal);
     const conInst = calcInstallment(conPrincipal, currentInst);
     const con25Disc = Math.floor(planPrice * 0.25);
@@ -871,36 +851,11 @@
     document.getElementById("con-plan-monthly").textContent = fmt(conPlanMonthly);
     document.getElementById("con-vas-ins").textContent = "+" + fmt(vasInsTotal);
     document.getElementById("con-total").textContent = fmt(conTotal);
+
     calcPlanChange();
   }
 
-  function copyEstimate() {
-    const devSel = document.getElementById("device-select");
-    const planSel = document.getElementById("plan-select");
-    const devName = devSel.options[devSel.selectedIndex].text;
-    const planName = planSel.options[planSel.selectedIndex].text;
-    const instText = currentInst === 0 ? "일시불" : currentInst + "개월 할부";
-    const mode = document.querySelector('input[name="disc-mode"]:checked').value;
-
-    const detailText = mode === "public"
-      ? `■ 할인유형: 공시지원금 할인\n- 할부원금: ${document.getElementById("pub-principal").textContent}\n- 월 예상 납부액: ${document.getElementById("pub-total").textContent}`
-      : `■ 할인유형: 선택약정(25%) 할인\n- 할부원금: ${document.getElementById("con-principal").textContent}\n- 월 예상 납부액: ${document.getElementById("con-total").textContent}`;
-
-    const text = `[📱 휴대폰광장 맞춤 상담 견적서]
-■ 통신사 / 유형: ${currentCarrier} (${currentRegType})
-■ 단말기: ${devName} (출고가 ${document.getElementById("pub-dev-price").textContent})
-■ 요금제: ${planName}
-■ 할부조건: ${instText}
-
-${detailText}
-
-※ 부가세 및 할부이자(연 5.9%) 포함 금액입니다.`;
-
-    navigator.clipboard.writeText(text).then(() => {
-      alert("카카오톡 전송용 견적서가 복사되었습니다! 채팅창에 붙여넣기(Ctrl+V) 하세요.");
-    });
-  }
-    function onChgPlanChange() {
+  function onChgPlanChange() {
     const db = SHEET_DB[currentCarrier];
     const list = db ? db.plans : (PLANS[currentCarrier] || PLANS.SKT);
     const idx = Number(document.getElementById("chg-plan-select").value) || 0;
@@ -930,7 +885,6 @@ ${detailText}
     const d = String(target.getDate()).padStart(2, "0");
     out.textContent = `📅 ${y}-${m}-${d} (${days[target.getDay()]}) 이후`;
   }
-
   function calcPlanChange() {
     const chgEl = document.getElementById("chg-plan-price");
     if (!chgEl) return;
@@ -966,6 +920,33 @@ ${detailText}
     document.getElementById("chg-total-price").textContent = fmt(total);
   }
 
+  function copyEstimate() {
+    const devSel = document.getElementById("device-select");
+    const planSel = document.getElementById("plan-select");
+    const devName = devSel.options[devSel.selectedIndex].text;
+    const planName = planSel.options[planSel.selectedIndex].text;
+    const instText = currentInst === 0 ? "일시불" : currentInst + "개월 할부";
+    const mode = document.querySelector('input[name="disc-mode"]:checked').value;
+
+    const detailText = mode === "public"
+      ? `■ 할인유형: 공시지원금 할인\n- 할부원금: ${document.getElementById("pub-principal").textContent}\n- 월 예상 납부액: ${document.getElementById("pub-total").textContent}`
+      : `■ 할인유형: 선택약정(25%) 할인\n- 할부원금: ${document.getElementById("con-principal").textContent}\n- 월 예상 납부액: ${document.getElementById("con-total").textContent}`;
+
+    const text = `[📱 휴대폰광장 맞춤 상담 견적서]
+■ 통신사 / 유형: ${currentCarrier} (${currentRegType})
+■ 단말기: ${devName} (출고가 ${document.getElementById("pub-dev-price").textContent})
+■ 요금제: ${planName}
+■ 할부조건: ${instText}
+
+${detailText}
+
+※ 부가세 및 할부이자(연 5.9%) 포함 금액입니다.`;
+
+    navigator.clipboard.writeText(text).then(() => {
+      alert("카카오톡 전송용 견적서가 복사되었습니다! 채팅창에 붙여넣기(Ctrl+V) 하세요.");
+    });
+  }
+
   function resetForm() {
     document.querySelector('input[name="disc-mode"][value="public"]').checked = true;
     onDiscModeChange();
@@ -981,6 +962,11 @@ ${detailText}
     document.getElementById("vas-desc-box").style.display = "none";
     document.getElementById("insurance-select").value = 0;
     document.getElementById("insurance-price").value = 0;
+    document.getElementById("chg-plan-select").value = 0;
+    document.getElementById("chg-plan-price").value = 0;
+    document.getElementById("chg-date-rule").value = "none";
+    document.getElementById("chg-target-date").textContent = "-";
+    document.getElementById("chg-include-vas").checked = false;
     calculate();
   }
   function printForm() {
