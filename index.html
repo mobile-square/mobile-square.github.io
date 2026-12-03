@@ -16,24 +16,18 @@
   .login-box button { width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
   .login-box button:hover { background: var(--primary-dark); }
   .error-msg { color: #ef4444; font-size: 13px; margin-top: 10px; display: none; }
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>휴대폰광장 상담 & 할부 계산기</title>
-<style>
-  :root { --primary: #2563eb; --primary-dark: #1d4ed8; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #cbd5e1; }
-  * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); }
-  #login-screen { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-  .login-box { background: var(--card); padding: 40px 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); width: 100%; max-width: 380px; text-align: center; }
-  .login-box h2 { margin: 0 0 8px; font-size: 22px; color: var(--primary); }
-  .login-box p { margin: 0 0 24px; font-size: 13px; color: var(--muted); }
-  .login-box input { width: 100%; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; }
-  .login-box button { width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
-  .login-box button:hover { background: var(--primary-dark); }
-  .error-msg { color: #ef4444; font-size: 13px; margin-top: 10px; display: none; }
+  #app-screen { display: none; max-width: 1200px; margin: 0 auto; padding: 20px; }
+  header { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 16px 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 20px; }
+  header h1 { margin: 0; font-size: 20px; color: var(--primary); }
+  .user-info { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 12px; }
+  .logout-btn { padding: 6px 12px; background: #e2e8f0; border: none; border-radius: 6px; font-size: 13px; cursor: pointer; font-weight: 600; }
+  .grid-container { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+  @media (max-width: 900px) { .grid-container { grid-template-columns: 1fr; } }
+  .card { background: var(--card); padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .card-title { font-size: 17px; font-weight: 700; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 2px solid #f1f5f9; }
+  .carrier-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+  .carrier-btn { padding: 10px; border: 1px solid var(--border); background: #fff; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .carrier-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
   .form-group { margin-bottom: 14px; }
   .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -491,10 +485,11 @@
     document.getElementById("login-screen").style.display = "flex";
     document.getElementById("login-pw").value = "";
   }
-  async function loadAllSheets() {
+    async function loadAllSheets() {
     try {
-      const res = await fetch(APPS_SCRIPT_URL);
-      const allData = await res.json();
+      const res = await fetch(APPS_SCRIPT_URL, { redirect: "follow" });
+      const text = await res.text();
+      const allData = JSON.parse(text);
       const tabMap = { SKT: "SK공시", KT: "KT공시", LGU: "LG공시" };
 
       for (const carrier of ["SKT", "KT", "LGU"]) {
