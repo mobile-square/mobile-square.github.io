@@ -25,7 +25,7 @@
   @media (max-width: 900px) { .grid-container { grid-template-columns: 1fr; } }
   .card { background: var(--card); padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
   .card-title { font-size: 17px; font-weight: 700; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 2px solid #f1f5f9; }
-  .carrier-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+  .carrier-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
   .carrier-btn { padding: 10px; border: 1px solid var(--border); background: #fff; border-radius: 8px; font-weight: 700; cursor: pointer; }
   .carrier-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
   .form-group { margin-bottom: 14px; }
@@ -34,8 +34,9 @@
   select, input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; }
   input[type="number"] { text-align: right; font-weight: 600; }
   .installment-group { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .inst-btn { padding: 8px 4px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .inst-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+  .reg-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .inst-btn, .reg-btn { padding: 8px 4px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .inst-btn.active, .reg-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
   .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
   .result-box { border: 2px solid var(--border); border-radius: 12px; padding: 20px; position: relative; }
@@ -59,7 +60,7 @@
 
 <div id="login-screen">
   <div class="login-box">
-    <h2>📱 매장 전용 상담 계산기</h2>
+    <h2>📱 휴대폰광장 상담 계산기</h2>
     <p>지급받은 직원 아이디와 비밀번호로 로그인하세요.</p>
     <input type="text" id="login-id" placeholder="아이디 (예: admin 또는 staff1)" onkeyup="if(event.key==='Enter')handleLogin()">
     <input type="password" id="login-pw" placeholder="비밀번호" onkeyup="if(event.key==='Enter')handleLogin()">
@@ -70,7 +71,7 @@
 
 <div id="app-screen">
   <header>
-    <h1>📊 통신 요금 & 할부 비교 견적기</h1>
+    <h1>📊 휴대폰광장 요금 & 할부 비교 견적기</h1>
     <div class="user-info">
       <span id="welcome-text"></span>
       <button class="logout-btn" onclick="logout()">로그아웃</button>
@@ -78,18 +79,18 @@
   </header>
   <div class="grid-container">
     <div class="card">
-            <div class="card-title">1. 단말기 및 요금제 조건</div>
-      <div class="carrier-tabs" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="card-title">1. 단말기 및 요금제 조건</div>
+      <div class="carrier-tabs">
         <button class="carrier-btn active" onclick="selectCarrier('SKT', this)">SKT</button>
         <button class="carrier-btn" onclick="selectCarrier('KT', this)">KT</button>
         <button class="carrier-btn" onclick="selectCarrier('LGU', this)">LGU+</button>
       </div>
       <div class="form-group">
         <label>가입유형</label>
-        <div class="installment-group" style="grid-template-columns: repeat(3, 1fr);">
-          <button class="inst-btn reg-btn" onclick="selectRegType('신규가입', this)">신규가입</button>
-          <button class="inst-btn reg-btn active" onclick="selectRegType('번호이동', this)">번호이동</button>
-          <button class="inst-btn reg-btn" onclick="selectRegType('기기변경', this)">기기변경</button>
+        <div class="reg-group">
+          <button class="reg-btn" onclick="selectRegType('신규가입', this)">신규가입</button>
+          <button class="reg-btn active" onclick="selectRegType('번호이동', this)">번호이동</button>
+          <button class="reg-btn" onclick="selectRegType('기기변경', this)">기기변경</button>
         </div>
       </div>
       <div class="form-row">
@@ -99,7 +100,7 @@
         </div>
         <div class="form-group">
           <label>출고가 (원)</label>
-          <input type="number" id="device-price" value="1155000" oninput="calculate()">
+          <input type="number" id="device-price" value="1254000" oninput="calculate()">
         </div>
       </div>
       <div class="form-row">
@@ -126,7 +127,7 @@
       <div class="form-row">
         <div class="form-group">
           <label>공시지원금 (원)</label>
-          <input type="number" id="public-subsidy" value="450000" oninput="calculate()">
+          <input type="number" id="public-subsidy" value="480000" oninput="calculate()">
         </div>
         <div class="form-group">
           <label>복지할인 대상 선택</label>
@@ -155,7 +156,7 @@
         <label id="bundle-sub-label" style="color:#2563eb;">결합 인원 / 세부 조건 선택</label>
         <select id="family-bundle-sub" onchange="calcFamilyBundleDiscount()"></select>
       </div>
-            <div class="form-row">
+      <div class="form-row">
         <div class="form-group">
           <label>월 결합할인 (원)</label>
           <input type="number" id="bundle-discount" value="0" oninput="calculate()">
@@ -165,7 +166,7 @@
           <input type="number" id="card-discount" value="0" oninput="calculate()">
         </div>
       </div>
-            <div class="card-title" style="margin-top:24px;">3. 부가서비스 및 휴대폰 보험</div>                    
+      <div class="card-title" style="margin-top:24px;">3. 부가서비스 및 휴대폰 보험</div>
       <div class="form-group">
         <label>부가서비스 선택 (복수 선택 가능)</label>
         <div id="vas-list" style="display:flex; flex-direction:column; gap:8px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1;"></div>
@@ -181,9 +182,9 @@
           <input type="number" id="insurance-price" value="0" oninput="calculate()">
         </div>
       </div>
-</div>      
+    </div>
     <div class="card">
-      <div class="card-title">3. 할인 유형별 월 납부액 비교</div>
+      <div class="card-title">4. 할인 유형별 월 납부액 비교</div>
       <div class="compare-grid">
         <div class="result-box" id="box-public">
           <span class="badge">유리한 조건</span>
@@ -222,7 +223,7 @@
           <div class="res-row"><span>복지할인</span><span id="con-welfare-disc" style="color:#ef4444;">-0원</span></div>
           <div class="res-row"><span>결합/제휴카드 할인</span><span id="con-plan-disc" style="color:#ef4444;">-0원</span></div>
           <div class="res-row"><strong>월 통신요금</strong><strong id="con-plan-monthly">0원</strong></div>
-                    <div class="res-row"><span>부가서비스 / 보험</span><span id="con-vas-ins" style="color:#2563eb;">+0원</span></div>
+          <div class="res-row"><span>부가서비스 / 보험</span><span id="con-vas-ins" style="color:#2563eb;">+0원</span></div>
           <div class="res-total">
             <span>월 예상 납부액</span>
             <span class="price" id="con-total">0원</span>
@@ -240,63 +241,55 @@
   </div>
 </div>
 <script>
-    const STAFF_ACCOUNTS = {
+  const STAFF_ACCOUNTS = {
     "admin":  { pw: "1234", name: "관리자", store: "휴대폰광장 본점", phone: "063-452-4288" },
-    "1111": { pw: "1111", name: "조은선", store: "휴대폰광장 미룡점", phone: "063-467-4288" },
-    "2222": { pw: "2222", name: "조영아", store: "휴대폰광장 나운점", phone: "063-466-4288" },
-    "staff3": { pw: "3333", name: "강감찬", store: "휴대폰광장 3호점", phone: "063-444-1234" },
-    "staff4": { pw: "4444", name: "유관순", store: "휴대폰광장 4호점", phone: "063-444-5678" },
-    "staff5": { pw: "5555", name: "신사임당", store: "휴대폰광장 5호점", phone: "063-444-9999" }
+    "staff1": { pw: "1111", name: "직원1", store: "휴대폰광장 1호점", phone: "063-452-4288" },
+    "staff2": { pw: "2222", name: "직원2", store: "휴대폰광장 2호점", phone: "063-467-4288" },
+    "staff3": { pw: "3333", name: "직원3", store: "휴대폰광장 3호점", phone: "063-444-1234" },
+    "staff4": { pw: "4444", name: "직원4", store: "휴대폰광장 4호점", phone: "063-444-5678" },
+    "staff5": { pw: "5555", name: "직원5", store: "휴대폰광장 5호점", phone: "063-444-9999" }
   };
 
-  const SHEET_CSV_URL = "";
+  const SHEET_URLS = {
+    SKT: "https://google.com",
+    KT:  "https://google.com",
+    LGU: "https://google.com"
+  };
+
+  let SHEET_DB = { SKT: null, KT: null, LGU: null };
 
   let DEVICES = [
-    { name: "직접 입력", price: 0, SKT: 0, KT: 0, LGU: 0, MVNO: 0 },
-    { name: "갤럭시 S25 (256GB)", price: 1155000, SKT: 450000, KT: 480000, LGU: 500000, MVNO: 0 },
-    { name: "갤럭시 S25+ (256GB)", price: 1353000, SKT: 450000, KT: 480000, LGU: 500000, MVNO: 0 },
-    { name: "갤럭시 S25 울트라 (256GB)", price: 1698400, SKT: 500000, KT: 500000, LGU: 520000, MVNO: 0 },
-    { name: "갤럭시 Z 플립6 (256GB)", price: 1485000, SKT: 500000, KT: 500000, LGU: 500000, MVNO: 0 },
-    { name: "갤럭시 Z 폴드6 (256GB)", price: 2229700, SKT: 500000, KT: 500000, LGU: 500000, MVNO: 0 },
-    { name: "아이폰 16 (128GB)", price: 1250000, SKT: 350000, KT: 380000, LGU: 400000, MVNO: 0 },
-    { name: "아이폰 16 Pro (128GB)", price: 1550000, SKT: 350000, KT: 380000, LGU: 400000, MVNO: 0 },
-    { name: "아이폰 16 Pro Max (256GB)", price: 1900000, SKT: 350000, KT: 380000, LGU: 400000, MVNO: 0 },
-    { name: "갤럭시 A35 5G", price: 499400, SKT: 300000, KT: 300000, LGU: 300000, MVNO: 0 }
+    { name: "직접 입력", price: 0, SKT: 0, KT: 0, LGU: 0 },
+    { name: "갤럭시 S25 (256GB)", price: 1254000, SKT: 480000, KT: 600000, LGU: 600000 }
   ];
+  const LGU_PLAN_PRICES = {
+    "데이터플랜5G": 61000, "데이터플랜9G": 65000, "데이터플랜14G": 69000,
+    "데이터플랜24G": 74000, "데이터플랜31G": 79000, "데이터플랜50G": 85000,
+    "데이터플랜80G": 90000, "데이터플랜95G": 95000, "데이터플랜125G": 100000,
+    "데이터플랜150G": 105000, "데이터플랜MAX": 115000, "데이터플랜95": 95000,
+    "데이터플랜105": 105000, "플러스플랜115": 115000, "플러스플랜115(프약)": 115000,
+    "플러스플랜130": 130000, "플러스플랜130(프약)": 130000, "데이터플랜1.5GB": 55000,
+    "데이터플랜750MB": 47000, "데이터플랜300MB": 42000
+  };
+
   const PLANS = {
     SKT: [
       { name: "직접 입력", price: 0 },
-      { name: "5GX 플래티넘 (무제한)", price: 125000 },
-      { name: "5GX 프라임플러스 (무제한)", price: 99000 },
-      { name: "5GX 프라임 (무제한)", price: 89000 },
-      { name: "5GX 레귤러 (110GB)", price: 69000 },
-      { name: "베이직 (24GB)", price: 59000 },
-      { name: "컴팩트 (6GB)", price: 39000 }
+      { name: "5GX 프라임 (89,000원)", price: 89000 },
+      { name: "5GX 레귤러 (69,000원)", price: 69000 },
+      { name: "베이직 (59,000원)", price: 59000 }
     ],
     KT: [
       { name: "직접 입력", price: 0 },
-      { name: "초이스 프리미엄 (무제한)", price: 130000 },
-      { name: "초이스 스페셜 (무제한)", price: 110000 },
-      { name: "초이스 베이직 (무제한)", price: 90000 },
-      { name: "5G 심플 110GB", price: 69000 },
-      { name: "5G 슬림 21GB", price: 58000 },
-      { name: "5G 슬림 4GB", price: 37000 }
+      { name: "초이스 베이직 (90,000원)", price: 90000 },
+      { name: "베이직110GB (69,000원)", price: 69000 },
+      { name: "베이직21GB (58,000원)", price: 58000 }
     ],
     LGU: [
       { name: "직접 입력", price: 0 },
-      { name: "5G 시그니처 (무제한)", price: 130000 },
-      { name: "5G 프리미어 슈퍼 (무제한)", price: 115000 },
-      { name: "5G 프리미어 에센셜 (무제한)", price: 85000 },
-      { name: "5G 데이터 레귤러 (50GB)", price: 63000 },
-      { name: "5G 라이트+ (14GB)", price: 55000 },
-      { name: "5G 미니 (5GB)", price: 37000 }
-    ],
-    MVNO: [
-      { name: "직접 입력", price: 0 },
-      { name: "알뜰 무제한 (11GB+일2GB)", price: 33000 },
-      { name: "알뜰 실속 (15GB+1Mbps)", price: 22000 },
-      { name: "알뜰 라이트 (7GB+1Mbps)", price: 15400 },
-      { name: "알뜰 초저가 (3GB)", price: 8800 }
+      { name: "데이터플랜50G (85,000원)", price: 85000 },
+      { name: "데이터플랜14G (69,000원)", price: 69000 },
+      { name: "데이터플랜1.5GB (55,000원)", price: 55000 }
     ]
   };
   const FAMILY_BUNDLES = {
@@ -378,12 +371,9 @@
         { text: "68,200원 미만 (월 5,500원)", amount: 5500 },
         { text: "68,200원 이상 (월 8,800원)", amount: 8800 }
       ]}
-    ],
-    MVNO: [
-      { name: "해당없음", type: "none" }
     ]
   };
-    const VAS_DATA = {
+  const VAS_DATA = {
     SKT: [
       {
         name: "마이스마트콜3",
@@ -449,18 +439,9 @@
       { name: "U+ 파손보장형", price: 3600 }
     ]
   };
-
-    let currentCarrier = "SKT";
+  let currentCarrier = "SKT";
   let currentRegType = "번호이동";
   let currentInst = 24;
-
-  function selectRegType(type, btn) {
-    currentRegType = type;
-    document.querySelectorAll(".reg-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    calculate();
-  }
-
 
   window.onload = function () {
     const savedUser = sessionStorage.getItem("loggedInStaff");
@@ -470,9 +451,9 @@
     initDevices();
     initPlans("SKT");
     initFamilyBundles("SKT");
-        initVasAndInsurance("SKT");
+    initVasAndInsurance("SKT");
     calculate();
-    loadSheetData();
+    loadAllSheets();
   };
 
   function handleLogin() {
@@ -492,7 +473,8 @@
   function showApp(id) {
     document.getElementById("login-screen").style.display = "none";
     document.getElementById("app-screen").style.display = "block";
-    document.getElementById("welcome-text").textContent = STAFF_ACCOUNTS[id].name + "님 접속중";
+    const info = STAFF_ACCOUNTS[id];
+    document.getElementById("welcome-text").textContent = `${info.store} / ${info.name}님 접속중`;
   }
 
   function logout() {
@@ -501,48 +483,100 @@
     document.getElementById("login-screen").style.display = "flex";
     document.getElementById("login-pw").value = "";
   }
-  async function loadSheetData() {
-    if (!SHEET_CSV_URL) return;
-    try {
-      const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
-      const csvText = await res.text();
-      const rows = csvText.trim().split("\n").slice(1);
-      const loaded = [{ name: "직접 입력", price: 0, SKT: 0, KT: 0, LGU: 0, MVNO: 0 }];
 
-      rows.forEach(row => {
-        const cols = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(s => s.replace(/^"|"$/g, "").trim());
-        if (cols[0]) {
-          loaded.push({
-            name: cols[0],
-            price: Number(cols[1]?.replace(/[^0-9]/g, "")) || 0,
-            SKT: Number(cols[2]?.replace(/[^0-9]/g, "")) || 0,
-            KT: Number(cols[3]?.replace(/[^0-9]/g, "")) || 0,
-            LGU: Number(cols[4]?.replace(/[^0-9]/g, "")) || 0,
-            MVNO: 0
+  function parseCSVLine(line) {
+    return line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(s => s.replace(/^"|"$/g, "").trim());
+  }
+  async function loadAllSheets() {
+    for (const carrier of ["SKT", "KT", "LGU"]) {
+      const url = SHEET_URLS[carrier];
+      if (!url) continue;
+      try {
+        const res = await fetch(url + "&t=" + Date.now());
+        const text = await res.text();
+        const rows = text.trim().split(/\r?\n/).map(parseCSVLine);
+
+        let planHeaderIdx = rows.findIndex(r => r && r.slice(3).filter(x => x).length >= 5);
+        if (planHeaderIdx < 0) planHeaderIdx = 1;
+
+        const planNamesRow = rows[planHeaderIdx] || [];
+        const nextRow = rows[planHeaderIdx + 1] || [];
+        const hasPriceRow = (nextRow[1] || "").includes("월요금") || (Number((nextRow[3] || "").replace(/[^0-9]/g, "")) >= 10000);
+        const planPricesRow = hasPriceRow ? nextRow : [];
+        const dataStartIdx = hasPriceRow ? planHeaderIdx + 3 : planHeaderIdx + 1;
+
+        const plans = [{ name: "직접 입력", price: 0, colIdx: -1 }];
+        for (let c = 3; c < planNamesRow.length; c++) {
+          const pName = planNamesRow[c];
+          if (!pName) continue;
+          let pPrice = Number((planPricesRow[c] || "").replace(/[^0-9]/g, "")) || 0;
+          if (pPrice === 0 && carrier === "LGU" && LGU_PLAN_PRICES[pName]) {
+            pPrice = LGU_PLAN_PRICES[pName];
+          }
+          plans.push({
+            name: pPrice > 0 ? `${pName} (${pPrice.toLocaleString()}원)` : pName,
+            price: pPrice,
+            colIdx: c
           });
         }
-      });
 
-      if (loaded.length > 1) {
-        DEVICES = loaded;
-        initDevices();
-        onDeviceChange();
+        const modelsMap = {};
+        const modelList = [{ name: "직접 입력", price: 0 }];
+        let lastModel = "";
+        let lastPrice = 0;
+
+        for (let r = dataStartIdx; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row || row.length < 4) continue;
+          if (row[0]) lastModel = row[0];
+          const rawPrice = Number((row[1] || "").replace(/[^0-9]/g, "")) || 0;
+          if (rawPrice > 0) lastPrice = rawPrice;
+
+          let reg = (row[2] || "").replace(/\s/g, "");
+          if (reg === "신규") reg = "신규가입";
+          if (!lastModel || !reg) continue;
+
+          if (!modelsMap[lastModel]) {
+            modelsMap[lastModel] = { price: lastPrice, subsidies: {} };
+            modelList.push({ name: lastModel, price: lastPrice });
+          } else if (modelsMap[lastModel].price === 0 && lastPrice > 0) {
+            modelsMap[lastModel].price = lastPrice;
+            const found = modelList.find(m => m.name === lastModel);
+            if (found) found.price = lastPrice;
+          }
+          modelsMap[lastModel].subsidies[reg] = row;
+        }
+
+        if (modelList.length > 1) {
+          SHEET_DB[carrier] = { plans, modelsMap, modelList };
+        }
+      } catch (e) {
+        console.log(carrier + " 시트 로드 실패:", e);
       }
-    } catch (e) {
-      console.log("시트 로드 생략:", e);
+    }
+
+    if (SHEET_DB[currentCarrier]) {
+      initDevices();
+      initPlans(currentCarrier);
+      onDeviceChange();
     }
   }
-
   function initDevices() {
     const sel = document.getElementById("device-select");
-    sel.innerHTML = DEVICES.map((d, i) => `<option value="${i}" ${i === 1 ? "selected" : ""}>${d.name}</option>`).join("");
+    const db = SHEET_DB[currentCarrier];
+    const list = db ? db.modelList : DEVICES;
+    sel.innerHTML = list.map((d, i) => `<option value="${i}" ${i === 1 ? "selected" : ""}>${d.name}</option>`).join("");
   }
 
   function initPlans(carrier) {
     const sel = document.getElementById("plan-select");
-    const list = PLANS[carrier];
-    sel.innerHTML = list.map((p, i) => `<option value="${i}" ${i === 3 ? "selected" : ""}>${p.name}</option>`).join("");
-    if (list[3]) document.getElementById("plan-price").value = list[3].price;
+    const db = SHEET_DB[carrier];
+    const list = db ? db.plans : (PLANS[carrier] || PLANS.SKT);
+    const defaultIdx = list.length > 3 ? 3 : (list.length > 1 ? 1 : 0);
+    sel.innerHTML = list.map((p, i) => `<option value="${i}" ${i === defaultIdx ? "selected" : ""}>${p.name}</option>`).join("");
+    if (list[defaultIdx] && list[defaultIdx].price > 0) {
+      document.getElementById("plan-price").value = list[defaultIdx].price;
+    }
   }
 
   function initFamilyBundles(carrier) {
@@ -553,72 +587,8 @@
     if (subGroup) subGroup.style.display = "none";
     document.getElementById("bundle-discount").value = 0;
   }
-  function onFamilyBundleChange() {
-    const idx = document.getElementById("family-bundle-select").value;
-    const list = FAMILY_BUNDLES[currentCarrier] || FAMILY_BUNDLES.SKT;
-    const bundle = list[idx];
-    const subGroup = document.getElementById("bundle-sub-group");
-    const subSel = document.getElementById("family-bundle-sub");
-    const subLabel = document.getElementById("bundle-sub-label");
 
-    if (subGroup) {
-      if (!bundle || bundle.type !== "sub") {
-        subGroup.style.display = "none";
-      } else {
-        subGroup.style.display = "block";
-        subLabel.textContent = bundle.label || "세부 조건 선택";
-        subSel.innerHTML = bundle.options.map((opt, i) => `<option value="${i}">${opt.text}</option>`).join("");
-      }
-    }
-    calcFamilyBundleDiscount();
-  }
-
-  function calcFamilyBundleDiscount() {
-    const idx = document.getElementById("family-bundle-select").value;
-    const list = FAMILY_BUNDLES[currentCarrier] || FAMILY_BUNDLES.SKT;
-    const bundle = list[idx];
-    const planPrice = Number(document.getElementById("plan-price").value) || 0;
-    let discount = 0;
-
-    if (!bundle || bundle.type === "none") {
-      discount = 0;
-    } else if (bundle.type === "rate") {
-      discount = Math.floor(planPrice * bundle.rate);
-    } else if (bundle.type === "kt_single") {
-      discount = planPrice >= 77000 ? Math.floor(planPrice * 0.25) : 0;
-    } else if (bundle.type === "kt_flat") {
-      if (planPrice >= 88000) discount = 7000;
-      else if (planPrice >= 64900) discount = 5500;
-      else if (planPrice >= 37000) discount = 3300;
-    } else if (bundle.type === "lgu_easy") {
-      if (planPrice >= 88000) discount = 6600;
-      else if (planPrice >= 69000) discount = 4400;
-      else discount = 2200;
-    } else if (bundle.type === "sub") {
-      const subSel = document.getElementById("family-bundle-sub");
-      const subIdx = subSel ? (subSel.value || 0) : 0;
-      const opt = bundle.options[subIdx];
-      if (opt) {
-        if (opt.minPlan && planPrice < opt.minPlan) discount = 0;
-        else if (opt.rate) discount = Math.floor(planPrice * opt.rate);
-        else discount = opt.amount || 0;
-      }
-    }
-
-    document.getElementById("bundle-discount").value = discount;
-    calculate();
-  }
-
-  function selectCarrier(carrier, btn) {
-    currentCarrier = carrier;
-    document.querySelectorAll(".carrier-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    initPlans(carrier);
-    initFamilyBundles(carrier);
-        initVasAndInsurance(carrier);
-    onDeviceChange();
-  }
-    function initVasAndInsurance(carrier) {
+  function initVasAndInsurance(carrier) {
     const vasBox = document.getElementById("vas-list");
     const list = VAS_DATA[carrier] || [];
     vasBox.innerHTML = list.map((v, i) => `
@@ -659,9 +629,108 @@
     document.getElementById("insurance-price").value = ins ? ins.price : 0;
     calculate();
   }
+  function onFamilyBundleChange() {
+    const idx = document.getElementById("family-bundle-select").value;
+    const list = FAMILY_BUNDLES[currentCarrier] || FAMILY_BUNDLES.SKT;
+    const bundle = list[idx];
+    const subGroup = document.getElementById("bundle-sub-group");
+    const subSel = document.getElementById("family-bundle-sub");
+    const subLabel = document.getElementById("bundle-sub-label");
+
+    if (subGroup) {
+      if (!bundle || bundle.type !== "sub") {
+        subGroup.style.display = "none";
+      } else {
+        subGroup.style.display = "block";
+        subLabel.textContent = bundle.label || "세부 조건 선택";
+        subSel.innerHTML = bundle.options.map((opt, i) => `<option value="${i}">${opt.text}</option>`).join("");
+      }
+    }
+    calcFamilyBundleDiscount();
+  }
+
+  function calcFamilyBundleDiscount() {
+    const idx = document.getElementById("family-bundle-select").value;
+    const list = FAMILY_BUNDLES[currentCarrier] || FAMILY_BUNDLES.SKT;
+    const bundle = list[idx];
+    const planPrice = Number(document.getElementById("plan-price").value) || 0;
+    let discount = 0;
+
+    if (!bundle || bundle.type === "none") discount = 0;
+    else if (bundle.type === "rate") discount = Math.floor(planPrice * bundle.rate);
+    else if (bundle.type === "kt_single") discount = planPrice >= 77000 ? Math.floor(planPrice * 0.25) : 0;
+    else if (bundle.type === "kt_flat") {
+      if (planPrice >= 88000) discount = 7000;
+      else if (planPrice >= 64900) discount = 5500;
+      else if (planPrice >= 37000) discount = 3300;
+    } else if (bundle.type === "lgu_easy") {
+      if (planPrice >= 88000) discount = 6600;
+      else if (planPrice >= 69000) discount = 4400;
+      else discount = 2200;
+    } else if (bundle.type === "sub") {
+      const subSel = document.getElementById("family-bundle-sub");
+      const subIdx = subSel ? (subSel.value || 0) : 0;
+      const opt = bundle.options[subIdx];
+      if (opt) {
+        if (opt.minPlan && planPrice < opt.minPlan) discount = 0;
+        else if (opt.rate) discount = Math.floor(planPrice * opt.rate);
+        else discount = opt.amount || 0;
+      }
+    }
+    document.getElementById("bundle-discount").value = discount;
+    calculate();
+  }
+
+  function selectCarrier(carrier, btn) {
+    currentCarrier = carrier;
+    document.querySelectorAll(".carrier-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    initDevices();
+    initPlans(carrier);
+    initFamilyBundles(carrier);
+    initVasAndInsurance(carrier);
+    onDeviceChange();
+  }
+
+  function selectRegType(type, btn) {
+    currentRegType = type;
+    document.querySelectorAll(".reg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    syncSheetSubsidy();
+    calculate();
+  }
+
+  function syncSheetSubsidy() {
+    const db = SHEET_DB[currentCarrier];
+    if (!db) return;
+    const devIdx = Number(document.getElementById("device-select").value) || 0;
+    const planIdx = Number(document.getElementById("plan-select").value) || 0;
+    const devItem = db.modelList[devIdx];
+    const planItem = db.plans[planIdx];
+    if (!devItem || devIdx === 0 || !planItem || planItem.colIdx < 0) return;
+
+    const modelData = db.modelsMap[devItem.name];
+    if (!modelData) return;
+    const regKey = currentRegType.replace(/\s/g, "");
+    const targetRow = modelData.subsidies[regKey];
+    if (targetRow) {
+      const subVal = Number((targetRow[planItem.colIdx] || "").replace(/[^0-9]/g, "")) || 0;
+      document.getElementById("public-subsidy").value = subVal;
+    }
+  }
 
   function onDeviceChange() {
-    const dev = DEVICES[document.getElementById("device-select").value];
+    const db = SHEET_DB[currentCarrier];
+    const idx = Number(document.getElementById("device-select").value) || 0;
+    if (db) {
+      const dev = db.modelList[idx];
+      if (!dev) return;
+      if (dev.price > 0) document.getElementById("device-price").value = dev.price;
+      syncSheetSubsidy();
+      calculate();
+      return;
+    }
+    const dev = DEVICES[idx];
     if (!dev) return;
     if (dev.price > 0) document.getElementById("device-price").value = dev.price;
     document.getElementById("public-subsidy").value = dev[currentCarrier] || 0;
@@ -669,8 +738,12 @@
   }
 
   function onPlanChange() {
-    const price = PLANS[currentCarrier][document.getElementById("plan-select").value].price;
+    const db = SHEET_DB[currentCarrier];
+    const list = db ? db.plans : (PLANS[currentCarrier] || PLANS.SKT);
+    const idx = Number(document.getElementById("plan-select").value) || 0;
+    const price = list[idx] ? list[idx].price : 0;
     if (price > 0) document.getElementById("plan-price").value = price;
+    syncSheetSubsidy();
     calcFamilyBundleDiscount();
   }
 
@@ -709,14 +782,6 @@
     const bundleDisc = Number(document.getElementById("bundle-discount").value) || 0;
     const cardDisc = Number(document.getElementById("card-discount").value) || 0;
 
-    const etcSubTotal = storeDisc;
-    const extraPlanDisc = bundleDisc + cardDisc;
-    const welfareDisc = getWelfareDiscount(planPrice);
-
-    const pubPrincipal = Math.max(0, devPrice - pubSub - etcSubTotal);
-    const pubInst = calcInstallment(pubPrincipal, currentInst);
-    const pubPlanMonthly = Math.max(0, planPrice - welfareDisc - extraPlanDisc);
-        // 부가서비스 및 보험료 합산 계산
     let vasTotal = 0;
     const vasList = VAS_DATA[currentCarrier] || [];
     document.querySelectorAll(".vas-chk:checked").forEach(chk => {
@@ -726,14 +791,33 @@
     const insPrice = Number(document.getElementById("insurance-price").value) || 0;
     const vasInsTotal = vasTotal + insPrice;
 
-    // ① 공시지원금 월 납부액에 합산
+    const etcSubTotal = storeDisc;
+    const extraPlanDisc = bundleDisc + cardDisc;
+    const welfareDisc = getWelfareDiscount(planPrice);
+
+    const pubPrincipal = Math.max(0, devPrice - pubSub - etcSubTotal);
+    const pubInst = calcInstallment(pubPrincipal, currentInst);
+    const pubPlanMonthly = Math.max(0, planPrice - welfareDisc - extraPlanDisc);
     const pubTotal = pubInst.monthly + pubPlanMonthly + vasInsTotal;
+
+    document.getElementById("pub-dev-price").textContent = fmt(devPrice);
+    document.getElementById("pub-sub-total").textContent = "-" + fmt(pubSub);
+    document.getElementById("pub-etc-sub").textContent = "-" + fmt(etcSubTotal);
+    document.getElementById("pub-principal").textContent = fmt(pubPrincipal);
+    document.getElementById("pub-dev-monthly").textContent = fmt(pubInst.monthly);
+    document.getElementById("pub-interest").textContent = "월 " + fmt(pubInst.monthlyInterest);
+    document.getElementById("pub-plan-base").textContent = fmt(planPrice);
+    document.getElementById("pub-welfare-disc").textContent = "-" + fmt(welfareDisc);
+    document.getElementById("pub-plan-disc").textContent = "-" + fmt(extraPlanDisc);
+    document.getElementById("pub-plan-monthly").textContent = fmt(pubPlanMonthly);
     document.getElementById("pub-vas-ins").textContent = "+" + fmt(vasInsTotal);
+    document.getElementById("pub-total").textContent = fmt(pubTotal);
 
-    // ② 선택약정 월 납부액에 합산
+    const conPrincipal = Math.max(0, devPrice - etcSubTotal);
+    const conInst = calcInstallment(conPrincipal, currentInst);
+    const con25Disc = Math.floor(planPrice * 0.25);
+    const conPlanMonthly = Math.max(0, planPrice - con25Disc - welfareDisc - extraPlanDisc);
     const conTotal = conInst.monthly + conPlanMonthly + vasInsTotal;
-    document.getElementById("con-vas-ins").textContent = "+" + fmt(vasInsTotal);
-
 
     document.getElementById("con-dev-price").textContent = fmt(devPrice);
     document.getElementById("con-etc-sub").textContent = "-" + fmt(etcSubTotal);
@@ -745,7 +829,7 @@
     document.getElementById("con-welfare-disc").textContent = "-" + fmt(welfareDisc);
     document.getElementById("con-plan-disc").textContent = "-" + fmt(extraPlanDisc);
     document.getElementById("con-plan-monthly").textContent = fmt(conPlanMonthly);
-        document.getElementById("con-vas-ins").textContent = "+" + fmt(vasInsTotal);
+    document.getElementById("con-vas-ins").textContent = "+" + fmt(vasInsTotal);
     document.getElementById("con-total").textContent = fmt(conTotal);
 
     const boxPub = document.getElementById("box-public");
@@ -755,12 +839,8 @@
 
     const pub24Sum = pubPrincipal + (pubInst.monthlyInterest * currentInst) + (pubPlanMonthly * 24);
     const con24Sum = conPrincipal + (conInst.monthlyInterest * currentInst) + (conPlanMonthly * 24);
-
-    if (pub24Sum <= con24Sum) {
-      boxPub.classList.add("best");
-    } else {
-      boxCon.classList.add("best");
-    }
+    if (pub24Sum <= con24Sum) boxPub.classList.add("best");
+    else boxCon.classList.add("best");
   }
 
   function copyEstimate() {
@@ -770,7 +850,7 @@
     const planName = planSel.options[planSel.selectedIndex].text;
     const instText = currentInst === 0 ? "일시불" : currentInst + "개월 할부";
 
-    const text = `[📱 스마트폰 맞춤 상담 견적서]
+    const text = `[📱 휴대폰광장 맞춤 상담 견적서]
 ■ 통신사 / 유형: ${currentCarrier} (${currentRegType})
 ■ 단말기: ${devName} (출고가 ${document.getElementById("pub-dev-price").textContent})
 ■ 요금제: ${planName}
@@ -792,10 +872,6 @@
   }
 
   function resetForm() {
-        document.querySelectorAll(".vas-chk").forEach(chk => chk.checked = false);
-    document.getElementById("vas-desc-box").style.display = "none";
-    document.getElementById("insurance-select").value = 0;
-    document.getElementById("insurance-price").value = 0;
     document.getElementById("welfare-select").value = "none";
     document.getElementById("family-bundle-select").value = 0;
     const subGroup = document.getElementById("bundle-sub-group");
@@ -803,14 +879,17 @@
     document.getElementById("store-discount").value = 0;
     document.getElementById("bundle-discount").value = 0;
     document.getElementById("card-discount").value = 0;
+    document.querySelectorAll(".vas-chk").forEach(chk => chk.checked = false);
+    document.getElementById("vas-desc-box").style.display = "none";
+    document.getElementById("insurance-select").value = 0;
+    document.getElementById("insurance-price").value = 0;
     calculate();
   }
   function printForm(type) {
     const logoMap = {
       SKT: { logo: "SK <span style='font-weight:700;font-size:21px;'>telecom</span>", title: "T폼 신청서 사전 양식", color: "#e11d48" },
       KT: { logo: "KT", title: "개통 신청서 사전 양식", color: "#dc2626" },
-      LGU: { logo: "LG U+", title: "개통 신청서 사전 양식", color: "#db2777" },
-      MVNO: { logo: "알뜰폰", title: "가입 신청서 사전 양식", color: "#059669" }
+      LGU: { logo: "LG U+", title: "개통 신청서 사전 양식", color: "#db2777" }
     };
     const info = logoMap[currentCarrier] || logoMap.SKT;
     const devSel = document.getElementById("device-select");
@@ -825,6 +904,7 @@
     const fbName = fbSel.selectedIndex > 0 ? fbSel.options[fbSel.selectedIndex].text + " / " : "";
     const bundleDisc = fbName + fmt(Number(document.getElementById("bundle-discount").value) || 0);
     const cardDisc = fmt(Number(document.getElementById("card-discount").value) || 0);
+
     const insSel = document.getElementById("insurance-select");
     const insText = insSel.selectedIndex > 0 ? insSel.options[insSel.selectedIndex].text : "";
     const vasNames = [];
@@ -833,7 +913,6 @@
       if (item) vasNames.push(`${item.name}(${fmt(item.price)})`);
     });
     const vasText = vasNames.join(", ");
-
 
     let discType, pubSub, etcSub, conDisc, principal, devMonthly, monthlyTotal;
     if (type === "public") {
@@ -893,7 +972,7 @@
       <div><h1><span style="color:${info.color};margin-right:10px;">${info.logo}</span>${info.title}</h1>
       <div class="p-notice">※ 본 양식은 매장 상담용 사전 접수 양식이며, 고객 정보가 기입된 본 문서는 개통 완료 후 즉시 파기됩니다.</div></div>
       <div class="p-top-checks">
-               <div><span class="lbl">업무구분</span> ${currentRegType === "신규가입" ? "☑" : "□"} 신규 &nbsp; ${currentRegType === "번호이동" ? "☑" : "□"} 번호이동 &nbsp; ${currentRegType === "기기변경" ? "☑" : "□"} 기기변경</div>
+        <div><span class="lbl">업무구분</span> ${currentRegType === "신규가입" ? "☑" : "□"} 신규 &nbsp; ${currentRegType === "번호이동" ? "☑" : "□"} 번호이동 &nbsp; ${currentRegType === "기기변경" ? "☑" : "□"} 기기변경</div>
         <div><span class="lbl">고객구분</span> □ 성인 &nbsp; □ 미성년자</div>
         <div><span class="lbl">신청고객</span> □ 본인 &nbsp; □ 대리인 &nbsp; □ 법정대리인</div>
       </div>
@@ -924,14 +1003,12 @@
     </table></div>
     <div class="p-section"><div class="p-side">부<br>가<br>정<br>보</div><table class="p-table">
       <colgroup><col style="width:17%"><col style="width:33%"><col style="width:19%"><col style="width:31%"></colgroup>
-      <tr><th>보험</th><td></td><th>중고보상 프로그램</th><td></td></tr>
-      <tr><th>부가서비스</th><td colspan="3"></td></tr>
-      <tr><th>유심</th><td>□ 즉납 &nbsp; □ 대납 &nbsp; □ 후납 &nbsp; □ 재사용</td><th>유심 일련번호</th><td></td></tr>
-            <tr><th>보험</th><td>${insText}</td><th>중고보상 프로그램</th><td></td></tr>
+      <tr><th>보험</th><td>${insText}</td><th>중고보상 프로그램</th><td></td></tr>
       <tr><th>부가서비스</th><td colspan="3">${vasText}</td></tr>
+      <tr><th>유심</th><td>□ 즉납 &nbsp; □ 대납 &nbsp; □ 후납 &nbsp; □ 재사용</td><th>유심 일련번호</th><td></td></tr>
     </table></div>
     <div class="p-section memo-sec"><div class="p-side">메<br>모</div><div class="p-memo"></div></div>
-        <div class="p-footer">
+    <div class="p-footer">
       <div class="p-footer-row" style="margin-bottom:8px;">
         <span>판매점 &nbsp;&nbsp;&nbsp;&nbsp; ${storeName}</span>
         <span>판매자 &nbsp;&nbsp;&nbsp;&nbsp; ${staffName}</span>
