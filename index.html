@@ -123,9 +123,18 @@
           <button class="inst-btn" onclick="selectInst(48, this)">48개월</button>
         </div>
       </div>
-      <div class="card-title" style="margin-top:24px;">2. 지원금 및 추가 할인</div>
-      <div class="form-row">
-        <div class="form-group">
+            <div class="card-title" style="margin-top:24px;">2. 지원금 및 추가 할인</div>
+      <div class="form-group" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1;">
+        <label style="margin:0; cursor:pointer; display:flex; align-items:center; gap:4px; font-size:13.5px;">
+          <input type="radio" name="disc-mode" value="public" onchange="onDiscModeChange()"> 공시(공통)지원
+        </label>
+        <label style="margin:0; cursor:pointer; display:flex; align-items:center; gap:4px; font-size:13.5px;">
+          <input type="radio" name="disc-mode" value="contract" onchange="onDiscModeChange()"> 선택약정(25%)
+        </label>
+        <label style="margin:0; cursor:pointer; display:flex; align-items:center; gap:4px; font-size:13px; background:#ef4444; color:#fff; padding:4px 10px; border-radius:6px; font-weight:700;">
+          <input type="radio" name="disc-mode" value="both" checked onchange="onDiscModeChange()" style="accent-color:#fff;"> 공통 VS 선택
+        </label>
+      </div>
           <label>공시지원금 (원)</label>
           <input type="number" id="public-subsidy" value="0" oninput="calculate()">
         </div>
@@ -166,8 +175,12 @@
           <input type="number" id="card-discount" value="0" oninput="calculate()">
         </div>
       </div>
-      <div class="card-title" style="margin-top:24px;">3. 부가서비스 및 휴대폰 보험</div>
-      <div class="form-group">
+           <div class="card-title" style="margin-top:24px; display:flex; justify-content:space-between; align-items:center;">
+        <span>3. 부가서비스 및 휴대폰 보험</span>
+        <label style="margin:0; font-size:13px; font-weight:700; color:#2563eb; cursor:pointer; display:flex; align-items:center; gap:5px;">
+          <input type="checkbox" id="include-vas-ins" checked onchange="calculate()"> 월 납부액에 합산
+        </label>
+      </div>
         <label>부가서비스 선택 (복수 선택 가능)</label>
         <div id="vas-list" style="display:flex; flex-direction:column; gap:8px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1;"></div>
         <div id="vas-desc-box" style="display:none; margin-top:8px; padding:10px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; font-size:12px; color:#92400e; line-height:1.5; white-space:pre-line;"></div>
@@ -835,6 +848,27 @@
     return 0;
   }
 
+    function onDiscModeChange() {
+    const mode = document.querySelector('input[name="disc-mode"]:checked').value;
+    const grid = document.querySelector(".compare-grid");
+    const boxPub = document.getElementById("box-public");
+    const boxCon = document.getElementById("box-contract");
+
+    if (mode === "public") {
+      boxPub.style.display = "block";
+      boxCon.style.display = "none";
+      grid.style.gridTemplateColumns = "1fr";
+    } else if (mode === "contract") {
+      boxPub.style.display = "none";
+      boxCon.style.display = "block";
+      grid.style.gridTemplateColumns = "1fr";
+    } else {
+      boxPub.style.display = "block";
+      boxCon.style.display = "block";
+      grid.style.gridTemplateColumns = "";
+    }
+  }
+
   function calculate() {
     const devPrice = Number(document.getElementById("device-price").value) || 0;
     const planPrice = Number(document.getElementById("plan-price").value) || 0;
@@ -850,6 +884,9 @@
       if (item) vasTotal += item.price;
     });
     const insPrice = Number(document.getElementById("insurance-price").value) || 0;
+    const isIncluded = document.getElementById("include-vas-ins").checked;
+    const vasInsTotal = isIncluded ? (vasTotal + insPrice) : 0;
+
     const vasInsTotal = vasTotal + insPrice;
 
     const etcSubTotal = storeDisc;
