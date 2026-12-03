@@ -825,7 +825,6 @@
     const fbName = fbSel.selectedIndex > 0 ? fbSel.options[fbSel.selectedIndex].text + " / " : "";
     const bundleDisc = fbName + fmt(Number(document.getElementById("bundle-discount").value) || 0);
     const cardDisc = fmt(Number(document.getElementById("card-discount").value) || 0);
-        // printForm 위쪽 변수 선언부에 추가:
     const insSel = document.getElementById("insurance-select");
     const insText = insSel.selectedIndex > 0 ? insSel.options[insSel.selectedIndex].text : "";
     const vasNames = [];
@@ -856,7 +855,10 @@
     }
 
     const loggedId = sessionStorage.getItem("loggedInStaff");
-    const staffName = (loggedId && STAFF_ACCOUNTS[loggedId]) ? STAFF_ACCOUNTS[loggedId].name : "담당자";
+    const staffInfo = (loggedId && STAFF_ACCOUNTS[loggedId]) ? STAFF_ACCOUNTS[loggedId] : null;
+    const staffName = staffInfo ? staffInfo.name : "담당자";
+    const storeName = (staffInfo && staffInfo.store) ? staffInfo.store : "휴대폰광장";
+    const storePhone = (staffInfo && staffInfo.phone) ? staffInfo.phone : "063-452-4288";
     const now = new Date();
     const todayStr = `${now.getFullYear()} . ${String(now.getMonth() + 1).padStart(2, "0")} . ${String(now.getDate()).padStart(2, "0")}`;
 
@@ -929,14 +931,14 @@
       <tr><th>부가서비스</th><td colspan="3">${vasText}</td></tr>
     </table></div>
     <div class="p-section memo-sec"><div class="p-side">메<br>모</div><div class="p-memo"></div></div>
-    <div class="p-footer">
+        <div class="p-footer">
       <div class="p-footer-row" style="margin-bottom:8px;">
-        <span>판매점 &nbsp;&nbsp;&nbsp;&nbsp; 휴대폰광장</span>
+        <span>판매점 &nbsp;&nbsp;&nbsp;&nbsp; ${storeName}</span>
         <span>판매자 &nbsp;&nbsp;&nbsp;&nbsp; ${staffName}</span>
         <span>고객명 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (서명)</span>
       </div>
       <div class="p-footer-row">
-        <span>판매점 연락처 &nbsp;&nbsp; 063-452-4288</span>
+        <span>판매점 연락처 &nbsp;&nbsp; ${storePhone}</span>
         <span>${todayStr}</span>
       </div>
     </div>
