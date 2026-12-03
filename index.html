@@ -745,6 +745,7 @@
     document.getElementById("con-welfare-disc").textContent = "-" + fmt(welfareDisc);
     document.getElementById("con-plan-disc").textContent = "-" + fmt(extraPlanDisc);
     document.getElementById("con-plan-monthly").textContent = fmt(conPlanMonthly);
+        document.getElementById("con-vas-ins").textContent = "+" + fmt(vasInsTotal);
     document.getElementById("con-total").textContent = fmt(conTotal);
 
     const boxPub = document.getElementById("box-public");
@@ -791,6 +792,10 @@
   }
 
   function resetForm() {
+        document.querySelectorAll(".vas-chk").forEach(chk => chk.checked = false);
+    document.getElementById("vas-desc-box").style.display = "none";
+    document.getElementById("insurance-select").value = 0;
+    document.getElementById("insurance-price").value = 0;
     document.getElementById("welfare-select").value = "none";
     document.getElementById("family-bundle-select").value = 0;
     const subGroup = document.getElementById("bundle-sub-group");
