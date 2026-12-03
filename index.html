@@ -487,7 +487,7 @@
   function parseCSVLine(line) {
     return line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(s => s.replace(/^"|"$/g, "").trim());
   }
-  async function loadAllSheets() {
+    async function loadAllSheets() {
     for (const carrier of ["SKT", "KT", "LGU"]) {
       const url = SHEET_URLS[carrier];
       if (!url) continue;
@@ -496,15 +496,20 @@
         const text = await res.text();
         const rows = text.trim().split(/\r?\n/).map(parseCSVLine);
 
-        let planHeaderIdx = rows.findIndex(r => r && r.slice(3).filter(x => x).length >= 5);
-        if (planHeaderIdx < 0) planHeaderIdx = 1;
+        // '모델명' 또는 '구입모델'이 적힌 헤더 행(4행) 찾기
+        let modelHeaderIdx = rows.findIndex(r => r && ((r[0] || "").includes("모델") || (r[2] || "").includes("유형")));
+        if (modelHeaderIdx < 0) modelHeaderIdx = 3;
 
-        const planNamesRow = rows[planHeaderIdx] || [];
-        const nextRow = rows[planHeaderIdx + 1] || [];
-        const hasPriceRow = (nextRow[1] || "").includes("월요금") || (Number((nextRow[3] || "").replace(/[^0-9]/g, "")) >= 10000);
-        const planPricesRow = hasPriceRow ? nextRow : [];
-        const dataStartIdx = hasPriceRow ? planHeaderIdx + 3 : planHeaderIdx + 1;
+        // 2행(요금제), 3행(월요금) 찾기
+        let planRowIdx = rows.findIndex((r, idx) => idx < modelHeaderIdx && ((r[1] || "").includes("요금제") || r.slice(3).filter(x => x).length >= 5));
+        if (planRowIdx < 0) planRowIdx = 1;
 
+        const planNamesRow = rows[planRowIdx] || [];
+        const priceCandidateRow = rows[planRowIdx + 1] || [];
+        const hasPriceRow = (planRowIdx + 1 < modelHeaderIdx) && ((priceCandidateRow[1] || "").includes("월요금") || priceCandidateRow.slice(3).some(v => Number((v || "").replace(/[^0-9]/g, "")) >= 10000));
+        const planPricesRow = hasPriceRow ? priceCandidateRow : [];
+
+        // D열(인덱스 3)부터 2행 요금제 & 3행 월요금 추출
         const plans = [{ name: "직접 입력", price: 0, colIdx: -1 }];
         for (let c = 3; c < planNamesRow.length; c++) {
           const pName = planNamesRow[c];
@@ -520,14 +525,16 @@
           });
         }
 
+        // 5행(modelHeaderIdx + 1)부터 A열(모델명), B열(출고가), C열(가입유형), D열~(공시지원금) 추출
         const modelsMap = {};
         const modelList = [{ name: "직접 입력", price: 0 }];
         let lastModel = "";
         let lastPrice = 0;
 
-        for (let r = dataStartIdx; r < rows.length; r++) {
+        for (let r = modelHeaderIdx + 1; r < rows.length; r++) {
           const row = rows[r];
           if (!row || row.length < 4) continue;
+
           if (row[0]) lastModel = row[0];
           const rawPrice = Number((row[1] || "").replace(/[^0-9]/g, "")) || 0;
           if (rawPrice > 0) lastPrice = rawPrice;
@@ -554,6 +561,14 @@
         console.log(carrier + " 시트 로드 실패:", e);
       }
     }
+
+    if (SHEET_DB[currentCarrier]) {
+      initDevices();
+      initPlans(currentCarrier);
+      onDeviceChange();
+    }
+  }
+
 
     if (SHEET_DB[currentCarrier]) {
       initDevices();
