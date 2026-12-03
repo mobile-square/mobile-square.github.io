@@ -519,7 +519,7 @@
   }
   async function loadAllSheets() {
     try {
-      const res = await fetch(APPS_SCRIPT_URL, { redirect: "follow" });
+      const res = await fetch(APPS_SCRIPT_URL);
       const text = await res.text();
       const allData = JSON.parse(text);
       const tabMap = { SKT: "SK공시", KT: "KT공시", LGU: "LG공시" };
