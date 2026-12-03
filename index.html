@@ -236,7 +236,49 @@
           </div>
         </div>
       </div>
-
+    <div style="margin-top:18px; border:1.5px solid #cbd5e1; border-radius:12px; overflow:hidden; background:#fff;">
+        <div style="background:#1e293b; color:#fff; padding:10px 16px; font-size:14.5px; font-weight:800; display:flex; justify-content:space-between; align-items:center;">
+          <span>🔄 요금제 변경 시 월 예상 납부액</span>
+          <label style="margin:0; font-size:12.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px; color:#cbd5e1;">
+            <input type="checkbox" id="chg-include-vas" onchange="calcPlanChange()"> 부가/보험 포함
+          </label>
+        </div>
+        <div style="padding:16px;">
+          <div class="form-row" style="margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>변경할 요금제 선택</label>
+              <select id="chg-plan-select" onchange="onChgPlanChange()"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>변경 후 월 기본료 (원)</label>
+              <input type="number" id="chg-plan-price" value="0" oninput="calcPlanChange()">
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:12px; align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>변경일자 선택 (유지기간)</label>
+              <select id="chg-date-rule" onchange="updateChangeDate()">
+                <option value="none">변경일 선택안함</option>
+                <option value="d95">95일 (D+95일)</option>
+                <option value="d186">186일 (D+186일)</option>
+                <option value="m1">M+1 (익월 1일)</option>
+                <option value="m2">M+2 (익익월 1일)</option>
+                <option value="m3">M+3 (3개월 후 1일)</option>
+              </select>
+            </div>
+            <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; text-align:right; font-size:13.5px; font-weight:700; color:#2563eb; height:40px; display:flex; align-items:center; justify-content:flex-end;">
+              <span id="chg-target-date">-</span>
+            </div>
+          </div>
+          <div style="background:#f8fafc; border-top:1px dashed #cbd5e1; padding:12px 14px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:14px; font-weight:700; color:#334155;">변경 시 청구금액 <span style="font-size:11.5px; color:#64748b; font-weight:400;">(VAT 포함)</span></div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;" id="chg-detail-sub">(단말 0원 + 통신 0원)</div>
+            </div>
+            <div style="font-size:22px; font-weight:800; color:#ea580c;" id="chg-total-price">0원</div>
+          </div>
+        </div>
+      </div>
       <div class="action-bar">
         <button class="btn-copy" onclick="copyEstimate()">💬 카톡 견적 복사</button>
         <button class="btn-print" onclick="printForm()">🖨️ 신청서 인쇄</button>
@@ -560,7 +602,11 @@
     sel.innerHTML = list.map((p, i) => `<option value="${i}" ${i === defaultIdx ? "selected" : ""}>${p.name}</option>`).join("");
     if (list[defaultIdx] && list[defaultIdx].price > 0) {
       document.getElementById("plan-price").value = list[defaultIdx].price;
-    }
+        const chgSel = document.getElementById("chg-plan-select");
+    if (chgSel) {
+      chgSel.innerHTML = list.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+      document.getElementById("chg-plan-price").value = 0;
+       }
   }
 
   function initFamilyBundles(carrier) {
@@ -825,6 +871,7 @@
     document.getElementById("con-plan-monthly").textContent = fmt(conPlanMonthly);
     document.getElementById("con-vas-ins").textContent = "+" + fmt(vasInsTotal);
     document.getElementById("con-total").textContent = fmt(conTotal);
+    calcPlanChange();
   }
 
   function copyEstimate() {
@@ -852,6 +899,71 @@ ${detailText}
     navigator.clipboard.writeText(text).then(() => {
       alert("카카오톡 전송용 견적서가 복사되었습니다! 채팅창에 붙여넣기(Ctrl+V) 하세요.");
     });
+  }
+    function onChgPlanChange() {
+    const db = SHEET_DB[currentCarrier];
+    const list = db ? db.plans : (PLANS[currentCarrier] || PLANS.SKT);
+    const idx = Number(document.getElementById("chg-plan-select").value) || 0;
+    const price = list[idx] ? list[idx].price : 0;
+    document.getElementById("chg-plan-price").value = price;
+    calcPlanChange();
+  }
+
+  function updateChangeDate() {
+    const rule = document.getElementById("chg-date-rule").value;
+    const out = document.getElementById("chg-target-date");
+    if (rule === "none") {
+      out.textContent = "-";
+      return;
+    }
+    const base = new Date();
+    let target = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    if (rule === "d95") target.setDate(target.getDate() + 95);
+    else if (rule === "d186") target.setDate(target.getDate() + 186);
+    else if (rule === "m1") target = new Date(base.getFullYear(), base.getMonth() + 1, 1);
+    else if (rule === "m2") target = new Date(base.getFullYear(), base.getMonth() + 2, 1);
+    else if (rule === "m3") target = new Date(base.getFullYear(), base.getMonth() + 3, 1);
+
+    const days = ["일", "월", "화", "수", "목", "금", "토"];
+    const y = target.getFullYear();
+    const m = String(target.getMonth() + 1).padStart(2, "0");
+    const d = String(target.getDate()).padStart(2, "0");
+    out.textContent = `📅 ${y}-${m}-${d} (${days[target.getDay()]}) 이후`;
+  }
+
+  function calcPlanChange() {
+    const chgEl = document.getElementById("chg-plan-price");
+    if (!chgEl) return;
+    const chgPlanPrice = Number(chgEl.value) || 0;
+    const mode = document.querySelector('input[name="disc-mode"]:checked').value;
+
+    const devPrice = Number(document.getElementById("device-price").value) || 0;
+    const pubSub = Number(document.getElementById("public-subsidy").value) || 0;
+    const storeDisc = Number(document.getElementById("store-discount").value) || 0;
+    const principal = mode === "public"
+      ? Math.max(0, devPrice - pubSub - storeDisc)
+      : Math.max(0, devPrice - storeDisc);
+    const devMonthly = calcInstallment(principal, currentInst).monthly;
+
+    const con25 = mode === "contract" ? Math.floor(chgPlanPrice * 0.25) : 0;
+    const welfare = getWelfareDiscount(chgPlanPrice);
+    const bundleDisc = Number(document.getElementById("bundle-discount").value) || 0;
+    const cardDisc = Number(document.getElementById("card-discount").value) || 0;
+    const planMonthly = Math.max(0, chgPlanPrice - con25 - welfare - bundleDisc - cardDisc);
+
+    let vasIns = 0;
+    if (document.getElementById("chg-include-vas").checked) {
+      const vasList = VAS_DATA[currentCarrier] || [];
+      document.querySelectorAll(".vas-chk:checked").forEach(chk => {
+        const item = vasList[chk.dataset.idx];
+        if (item) vasIns += item.price;
+      });
+      vasIns += Number(document.getElementById("insurance-price").value) || 0;
+    }
+
+    const total = devMonthly + planMonthly + vasIns;
+    document.getElementById("chg-detail-sub").textContent = `(단말 ${fmt(devMonthly)} + 통신 ${fmt(planMonthly + vasIns)})`;
+    document.getElementById("chg-total-price").textContent = fmt(total);
   }
 
   function resetForm() {
