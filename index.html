@@ -250,7 +250,7 @@
     "staff5": { pw: "5555", name: "직원5", store: "휴대폰광장 5호점", phone: "063-444-9999" }
   };
 
-  const SHEET_URLS = {
+    const SHEET_URLS = {
     SKT: "https://google.com",
     KT:  "https://google.com",
     LGU: "https://google.com"
@@ -504,84 +504,94 @@
     return null;
   }
 
+    function processSheetRows(carrier, rows) {
+    let modelHeaderIdx = rows.findIndex(r => r && ((r[0] || "").includes("모델") || (r[2] || "").includes("유형")));
+    if (modelHeaderIdx < 0) modelHeaderIdx = 3;
+
+    let planRowIdx = rows.findIndex((r, idx) => idx < modelHeaderIdx && ((r[1] || "").includes("요금제") || r.slice(3).filter(x => x).length >= 5));
+    if (planRowIdx < 0) planRowIdx = 1;
+
+    const planNamesRow = rows[planRowIdx] || [];
+    const priceCandidateRow = rows[planRowIdx + 1] || [];
+    const hasPriceRow = (planRowIdx + 1 < modelHeaderIdx) && ((priceCandidateRow[1] || "").includes("월요금") || priceCandidateRow.slice(3).some(v => Number((v || "").replace(/[^0-9]/g, "")) >= 10000));
+    const planPricesRow = hasPriceRow ? priceCandidateRow : [];
+
+    const plans = [{ name: "직접 입력", price: 0, colIdx: -1 }];
+    for (let c = 3; c < planNamesRow.length; c++) {
+      const pName = planNamesRow[c];
+      if (!pName) continue;
+      let pPrice = Number((planPricesRow[c] || "").replace(/[^0-9]/g, "")) || 0;
+      if (pPrice === 0 && carrier === "LGU" && LGU_PLAN_PRICES[pName]) {
+        pPrice = LGU_PLAN_PRICES[pName];
+      }
+      plans.push({
+        name: pPrice > 0 ? `${pName} (${pPrice.toLocaleString()}원)` : pName,
+        price: pPrice,
+        colIdx: c
+      });
+    }
+
+    const modelsMap = {};
+    const modelList = [{ name: "직접 입력", price: 0 }];
+    let lastModel = "";
+    let lastPrice = 0;
+
+    for (let r = modelHeaderIdx + 1; r < rows.length; r++) {
+      const row = rows[r];
+      if (!row || row.length < 4) continue;
+      if (row[0]) lastModel = row[0];
+      const rawPrice = Number((row[1] || "").replace(/[^0-9]/g, "")) || 0;
+      if (rawPrice > 0) lastPrice = rawPrice;
+
+      let reg = (row[2] || "").replace(/\s/g, "");
+      if (reg === "신규") reg = "신규가입";
+      if (!lastModel || !reg) continue;
+
+      if (!modelsMap[lastModel]) {
+        modelsMap[lastModel] = { price: lastPrice, subsidies: {} };
+        modelList.push({ name: lastModel, price: lastPrice });
+      } else if (modelsMap[lastModel].price === 0 && lastPrice > 0) {
+        modelsMap[lastModel].price = lastPrice;
+        const found = modelList.find(m => m.name === lastModel);
+        if (found) found.price = lastPrice;
+      }
+      modelsMap[lastModel].subsidies[reg] = row;
+    }
+
+    if (modelList.length > 1) {
+      SHEET_DB[carrier] = { plans, modelsMap, modelList };
+      if (carrier === currentCarrier) {
+        initDevices();
+        initPlans(currentCarrier);
+        onDeviceChange();
+      }
+    }
+  }
+
   async function loadAllSheets() {
     for (const carrier of ["SKT", "KT", "LGU"]) {
       const url = SHEET_URLS[carrier];
       if (!url) continue;
       try {
-        const text = await fetchSheetText(url);
-        if (!text) continue;
-        const rows = text.trim().split(/\r?\n/).map(parseCSVLine);
-
-        let modelHeaderIdx = rows.findIndex(r => r && ((r[0] || "").includes("모델") || (r[2] || "").includes("유형")));
-        if (modelHeaderIdx < 0) modelHeaderIdx = 3;
-
-        let planRowIdx = rows.findIndex((r, idx) => idx < modelHeaderIdx && ((r[1] || "").includes("요금제") || r.slice(3).filter(x => x).length >= 5));
-        if (planRowIdx < 0) planRowIdx = 1;
-
-        const planNamesRow = rows[planRowIdx] || [];
-        const priceCandidateRow = rows[planRowIdx + 1] || [];
-        const hasPriceRow = (planRowIdx + 1 < modelHeaderIdx) && ((priceCandidateRow[1] || "").includes("월요금") || priceCandidateRow.slice(3).some(v => Number((v || "").replace(/[^0-9]/g, "")) >= 10000));
-        const planPricesRow = hasPriceRow ? priceCandidateRow : [];
-
-        const plans = [{ name: "직접 입력", price: 0, colIdx: -1 }];
-        for (let c = 3; c < planNamesRow.length; c++) {
-          const pName = planNamesRow[c];
-          if (!pName) continue;
-          let pPrice = Number((planPricesRow[c] || "").replace(/[^0-9]/g, "")) || 0;
-          if (pPrice === 0 && carrier === "LGU" && LGU_PLAN_PRICES[pName]) {
-            pPrice = LGU_PLAN_PRICES[pName];
-          }
-          plans.push({
-            name: pPrice > 0 ? `${pName} (${pPrice.toLocaleString()}원)` : pName,
-            price: pPrice,
-            colIdx: c
-          });
+        const res = await fetch(url, { redirect: "follow" });
+        const text = await res.text();
+        if (text && !text.trim().startsWith("<")) {
+          const rows = text.trim().split(/\r?\n/).map(parseCSVLine);
+          processSheetRows(carrier, rows);
         }
+      } catch (e) {}
+    }
 
-        const modelsMap = {};
-        const modelList = [{ name: "직접 입력", price: 0 }];
-        let lastModel = "";
-        let lastPrice = 0;
-
-        for (let r = modelHeaderIdx + 1; r < rows.length; r++) {
-          const row = rows[r];
-          if (!row || row.length < 4) continue;
-          if (row[0]) lastModel = row[0];
-          const rawPrice = Number((row[1] || "").replace(/[^0-9]/g, "")) || 0;
-          if (rawPrice > 0) lastPrice = rawPrice;
-
-          let reg = (row[2] || "").replace(/\s/g, "");
-          if (reg === "신규") reg = "신규가입";
-          if (!lastModel || !reg) continue;
-
-          if (!modelsMap[lastModel]) {
-            modelsMap[lastModel] = { price: lastPrice, subsidies: {} };
-            modelList.push({ name: lastModel, price: lastPrice });
-          } else if (modelsMap[lastModel].price === 0 && lastPrice > 0) {
-            modelsMap[lastModel].price = lastPrice;
-            const found = modelList.find(m => m.name === lastModel);
-            if (found) found.price = lastPrice;
-          }
-          modelsMap[lastModel].subsidies[reg] = row;
+    setTimeout(() => {
+      if (!SHEET_DB[currentCarrier]) {
+        const sel = document.getElementById("device-select");
+        if (sel && sel.options[1]) {
+          sel.options[1].text = "시트 연동 대기중 (구글 시트 공유 권한 확인)";
         }
-
-        if (modelList.length > 1) {
-          SHEET_DB[carrier] = { plans, modelsMap, modelList };
-        }
-      } catch (e) {
-        console.log(carrier + " 시트 로드 실패:", e);
       }
-    }
-
-    if (SHEET_DB[currentCarrier]) {
-      initDevices();
-      initPlans(currentCarrier);
-      onDeviceChange();
-    } else {
-      document.getElementById("device-select").options[1].text = "시트 연결 확인 필요 (직접 입력 가능)";
-    }
+    }, 3000);
   }
+
   function initDevices() {
     const sel = document.getElementById("device-select");
     const db = SHEET_DB[currentCarrier];
