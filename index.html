@@ -917,11 +917,8 @@
 
     const pub24Sum = pubPrincipal + (pubInst.monthlyInterest * currentInst) + (pubPlanMonthly * 24);
     const con24Sum = conPrincipal + (conInst.monthlyInterest * currentInst) + (conPlanMonthly * 24);
-    if (pub24Sum <= con24Sum) boxPub.classList.add("best");
-    else boxCon.classList.add("best");
-    calcPlanChange();
-  }
-    if (pub24Sum <= con24Sum) boxPub.classList.add("best");
+    
+     if (pub24Sum <= con24Sum) boxPub.classList.add("best");
     else boxCon.classList.add("best");
     calcPlanChange();
   }
