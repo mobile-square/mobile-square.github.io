@@ -539,7 +539,7 @@
     script.src = APPS_SCRIPT_URL + "?callback=onSheetLoaded&t=" + Date.now();
     document.body.appendChild(script);
   }
-  }
+  
   function initDevices() {
     const sel = document.getElementById("device-select");
     const db = SHEET_DB[currentCarrier];
