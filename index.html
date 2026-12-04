@@ -1317,7 +1317,7 @@
     <script>window.onload = function() { window.print(); };<\/script></body></html>`);
     win.document.close();
   }
-    // 모든 숫자 입력 칸에 천 단위 쉼표(,) 자동 적용
+      // 모든 숫자 입력 칸에 '000,000 원' 자동 표시 및 화살표(스피너) 제거
   (function enableCommaInputs() {
     const ids = ["device-price", "plan-price", "public-subsidy", "store-discount", "bundle-discount", "card-discount", "insurance-price", "change-plan-price"];
     const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
@@ -1325,27 +1325,36 @@
     ids.forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.type = "text";
-      el.inputMode = "numeric";
+      el.setAttribute("type", "text");
+      el.setAttribute("inputmode", "numeric");
       el.style.textAlign = "right";
-      el.style.fontWeight = "600";
+      el.style.fontWeight = "700";
 
       Object.defineProperty(el, "value", {
-        get() { return desc.get.call(this).replace(/,/g, ""); },
+        get() { return desc.get.call(this).replace(/[^0-9]/g, ""); },
         set(v) {
           const num = Number(String(v).replace(/[^0-9]/g, "")) || 0;
-          desc.set.call(this, num.toLocaleString("ko-KR"));
+          desc.set.call(this, num.toLocaleString("ko-KR") + " 원");
         }
       });
 
       el.addEventListener("input", () => {
-        const num = Number(desc.get.call(el).replace(/[^0-9]/g, "")) || 0;
-        desc.set.call(el, num.toLocaleString("ko-KR"));
+        const raw = desc.get.call(el).replace(/[^0-9]/g, "");
+        const num = Number(raw) || 0;
+        desc.set.call(el, num.toLocaleString("ko-KR") + " 원");
+        const pos = Math.max(0, desc.get.call(el).length - 2);
+        el.setSelectionRange(pos, pos);
+      });
+
+      el.addEventListener("focus", () => {
+        const pos = Math.max(0, desc.get.call(el).length - 2);
+        setTimeout(() => el.setSelectionRange(pos, pos), 0);
       });
 
       el.value = desc.get.call(el);
     });
   })();
+
 </script>
 </body>
 </html>
