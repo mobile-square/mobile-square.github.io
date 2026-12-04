@@ -253,7 +253,7 @@
         <button class="btn-print" style="background:#2563eb;" onclick="printForm('contract')">🖨️ 선약 신청서 인쇄</button>
         <button class="btn-reset" onclick="resetForm()">초기화</button>
       </div>      
-                  <!-- 요금제 변경 시 월 예상 청구금액 -->
+        <!-- 요금제 변경 시 월 예상 청구금액 -->
       <div style="margin-top:20px; border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#fff;">
         <div style="background:#ea6c20; color:#fff; padding:10px 14px; font-weight:800; font-size:14px; display:flex; justify-content:space-between; align-items:center;">
           <span>🔄 요금제 변경 시 월 예상 청구금액</span>
@@ -277,6 +277,27 @@
         </div>
       </div>
 
+      <!-- 유지기간 / 해지·변경 가능일 계산기 (드롭다운 선택형) -->
+      <div style="margin-top:14px; border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#fff;">
+        <div style="background:#1e293b; color:#fff; padding:9px 14px; font-weight:700; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span>📅 변경·해지 가능일 계산 (개통일 기준)</span>
+          <input type="date" id="open-date-input" onchange="calcMaintenanceDates()" style="padding:3px 8px; border-radius:5px; border:none; font-size:12.5px; font-weight:700; color:#1e293b;">
+        </div>
+        <div style="padding:14px; display:grid; grid-template-columns: 1.2fr 1fr; gap:10px; align-items:center;">
+          <select id="maintenance-type-select" onchange="calcMaintenanceDates()" style="padding:9px 10px; font-size:13.5px; font-weight:700;">
+            <option value="M1">M+1 (익월 1일)</option>
+            <option value="M3" selected>M+3 (3개월 뒤 1일)</option>
+            <option value="M6">M+6 (6개월 뒤 1일)</option>
+            <option value="D95">D+95일 (회선유지)</option>
+            <option value="D125">D+125일 (유지기간)</option>
+            <option value="D186">D+186일 (공시유지)</option>
+          </select>
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px 12px; text-align:right;">
+            <div style="font-size:11px; color:#64748b; font-weight:600;">변경/해지 가능일</div>
+            <div id="maintenance-result-date" style="font-size:15.5px; font-weight:900; color:#1d4ed8; margin-top:2px;">-</div>
+          </div>
+        </div>
+      </div>
       <!-- 유지기간 / 해지·변경 가능일 계산기 (드롭다운 선택형) -->
       <div style="margin-top:14px; border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#fff;">
         <div style="background:#1e293b; color:#fff; padding:9px 14px; font-weight:700; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -1045,7 +1066,7 @@
     });
   }
 
-  function resetForm() {
+    function resetForm() {
     document.querySelector('input[name="disc-mode"][value="both"]').checked = true;
     onDiscModeChange();
     document.getElementById("include-vas-ins").checked = true;
@@ -1060,18 +1081,10 @@
     document.getElementById("vas-desc-box").style.display = "none";
     document.getElementById("insurance-select").value = 0;
     document.getElementById("insurance-price").value = 0;
+    resetPlanChange();
+    initMaintenanceDates();
     calculate();
-    function initMaintenanceDates() {
-    const inp = document.getElementById("open-date-input");
-    if (!inp) return;
-    const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, "0");
-    const dd = String(now.getDate()).padStart(2, "0");
-    inp.value = `${yyyy}-${mm}-${dd}`;
-    calcMaintenanceDates();
   }
-
   function fmtDateKr(d) {
     const week = ["일", "월", "화", "수", "목", "금", "토"];
     const m = String(d.getMonth() + 1).padStart(2, "0");
