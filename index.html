@@ -266,7 +266,8 @@
     "staff5": { pw: "5555", name: "직원5", store: "휴대폰광장 5호점", phone: "063-444-9999" }
   };
 
-  const APPS_SCRIPT_URL = "https://google.com";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyqkVilk6JskBYTpEsBrDyvFrrsKC0VK9EiLFbBy4WqlkZZDuoTkdVrmQrSZKA_2mzC/exec";
+
 
   let SHEET_DB = { SKT: null, KT: null, LGU: null };
 
@@ -485,11 +486,8 @@
     document.getElementById("login-screen").style.display = "flex";
     document.getElementById("login-pw").value = "";
   }
-    async function loadAllSheets() {
+      window.onSheetLoaded = function(allData) {
     try {
-      const res = await fetch(APPS_SCRIPT_URL, { redirect: "follow" });
-      const text = await res.text();
-      const allData = JSON.parse(text);
       const tabMap = { SKT: "SK공시", KT: "KT공시", LGU: "LG공시" };
 
       for (const carrier of ["SKT", "KT", "LGU"]) {
@@ -532,8 +530,15 @@
         onDeviceChange();
       }
     } catch (e) {
-      alert("시트 연동 오류: " + e.message);
+      alert("데이터 처리 오류: " + e.message);
     }
+  };
+
+  function loadAllSheets() {
+    const script = document.createElement("script");
+    script.src = APPS_SCRIPT_URL + "?callback=onSheetLoaded&t=" + Date.now();
+    document.body.appendChild(script);
+  }
   }
   function initDevices() {
     const sel = document.getElementById("device-select");
