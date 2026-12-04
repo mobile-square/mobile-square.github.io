@@ -31,8 +31,9 @@
   .form-group { margin-bottom: 14px; }
   .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  select, input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; }
-  input[type="number"], input.money-input { text-align: right; font-weight: 600; }
+    select, input[type="number"], input.money-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; }
+  input[type="number"], input.money-input { text-align: right; font-weight: 700; }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .installment-group { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .reg-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .inst-btn, .reg-btn { padding: 8px 4px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -508,7 +509,37 @@
   let currentRegType = "번호이동";
   let currentInst = 24;
 
-  window.onload = function () {
+    window.onload = function () {
+    (function setupMoneyInputs() {
+      const ids = ["device-price", "plan-price", "public-subsidy", "store-discount", "bundle-discount", "card-discount", "insurance-price", "change-plan-price"];
+      const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.type = "text";
+        el.inputMode = "numeric";
+        el.classList.add("money-input");
+        Object.defineProperty(el, "value", {
+          get() { return desc.get.call(this).replace(/[^0-9]/g, ""); },
+          set(v) {
+            const num = Number(String(v).replace(/[^0-9]/g, "")) || 0;
+            desc.set.call(this, num.toLocaleString("ko-KR") + " 원");
+          }
+        });
+        el.addEventListener("input", () => {
+          const num = Number(desc.get.call(el).replace(/[^0-9]/g, "")) || 0;
+          desc.set.call(el, num.toLocaleString("ko-KR") + " 원");
+          const pos = Math.max(0, desc.get.call(el).length - 2);
+          el.setSelectionRange(pos, pos);
+        });
+        el.addEventListener("focus", () => {
+          const pos = Math.max(0, desc.get.call(el).length - 2);
+          setTimeout(() => el.setSelectionRange(pos, pos), 0);
+        });
+        el.value = desc.get.call(el);
+      });
+    })();
+
     loadAllSheets();
     const savedUser = sessionStorage.getItem("loggedInStaff");
     if (savedUser && STAFF_ACCOUNTS[savedUser]) {
@@ -1317,44 +1348,6 @@
     <script>window.onload = function() { window.print(); };<\/script></body></html>`);
     win.document.close();
   }
-      // 모든 숫자 입력 칸에 '000,000 원' 자동 표시 및 화살표(스피너) 제거
-  (function enableCommaInputs() {
-    const ids = ["device-price", "plan-price", "public-subsidy", "store-discount", "bundle-discount", "card-discount", "insurance-price", "change-plan-price"];
-    const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
-
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.setAttribute("type", "text");
-      el.setAttribute("inputmode", "numeric");
-      el.style.textAlign = "right";
-      el.style.fontWeight = "700";
-
-      Object.defineProperty(el, "value", {
-        get() { return desc.get.call(this).replace(/[^0-9]/g, ""); },
-        set(v) {
-          const num = Number(String(v).replace(/[^0-9]/g, "")) || 0;
-          desc.set.call(this, num.toLocaleString("ko-KR") + " 원");
-        }
-      });
-
-      el.addEventListener("input", () => {
-        const raw = desc.get.call(el).replace(/[^0-9]/g, "");
-        const num = Number(raw) || 0;
-        desc.set.call(el, num.toLocaleString("ko-KR") + " 원");
-        const pos = Math.max(0, desc.get.call(el).length - 2);
-        el.setSelectionRange(pos, pos);
-      });
-
-      el.addEventListener("focus", () => {
-        const pos = Math.max(0, desc.get.call(el).length - 2);
-        setTimeout(() => el.setSelectionRange(pos, pos), 0);
-      });
-
-      el.value = desc.get.call(el);
-    });
-  })();
-
-</script>
+      </script>
 </body>
 </html>
