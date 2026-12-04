@@ -496,6 +496,7 @@
   let currentInst = 24;
 
   window.onload = function () {
+    loadAllSheets();
     const savedUser = sessionStorage.getItem("loggedInStaff");
     if (savedUser && STAFF_ACCOUNTS[savedUser]) {
       showApp(savedUser);
@@ -506,8 +507,7 @@
     initVasAndInsurance("SKT");
     calculate();
     initMaintenanceDates();
-    loadAllSheets();
-  };
+      };
 
   function handleLogin() {
     const id = document.getElementById("login-id").value.trim();
@@ -993,27 +993,31 @@
     calcPlanChange();
   }
 
-  function calcPlanChange() {
+    function calcPlanChange() {
     const chgSel = document.getElementById("change-plan-select");
-    const chgBase = Number(document.getElementById("change-plan-price").value) || 0;
+    const chgPriceEl = document.getElementById("change-plan-price");
     const detailEl = document.getElementById("change-plan-detail");
     const totalEl = document.getElementById("change-plan-total");
-    if (!detailEl || !totalEl) return;
+    if (!detailEl || !totalEl || !chgPriceEl) return;
 
+    const chgBase = Number(chgPriceEl.value) || 0;
     if (chgBase <= 0 && (!chgSel || chgSel.value === "-1")) {
       detailEl.textContent = "단말기 0원 + 통신요금 0원";
       totalEl.textContent = "0원";
       return;
     }
 
-    const mode = document.querySelector('input[name="disc-mode"]:checked').value;
-    const isContract = (mode === "contract");
-    const devMonthly = Number((isContract ? document.getElementById("con-dev-monthly").textContent : document.getElementById("pub-dev-monthly").textContent).replace(/[^0-9]/g, "")) || 0;
+    const modeEl = document.querySelector('input[name="disc-mode"]:checked');
+    const isContract = modeEl ? (modeEl.value === "contract") : false;
+    const devText = isContract
+      ? (document.getElementById("con-dev-monthly")?.textContent || "0")
+      : (document.getElementById("pub-dev-monthly")?.textContent || "0");
+    const devMonthly = Number(devText.replace(/[^0-9]/g, "")) || 0;
 
     const con25 = isContract ? Math.floor(chgBase * 0.25) : 0;
     const welfare = getWelfareDiscount(chgBase);
-    const bundleDisc = Number(document.getElementById("bundle-discount").value) || 0;
-    const cardDisc = Number(document.getElementById("card-discount").value) || 0;
+    const bundleDisc = Number(document.getElementById("bundle-discount")?.value) || 0;
+    const cardDisc = Number(document.getElementById("card-discount")?.value) || 0;
 
     let vasTotal = 0;
     const vasList = VAS_DATA[currentCarrier] || [];
@@ -1021,8 +1025,8 @@
       const item = vasList[chk.dataset.idx];
       if (item) vasTotal += item.price;
     });
-    const insPrice = Number(document.getElementById("insurance-price").value) || 0;
-    const includeVas = document.getElementById("change-plan-include-vas").checked;
+    const insPrice = Number(document.getElementById("insurance-price")?.value) || 0;
+    const includeVas = document.getElementById("change-plan-include-vas")?.checked || false;
     const extraVas = includeVas ? (vasTotal + insPrice) : 0;
 
     const commMonthly = Math.max(0, chgBase - con25 - welfare - bundleDisc - cardDisc) + extraVas;
