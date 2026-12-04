@@ -189,17 +189,18 @@
         <div id="vas-list" style="display:flex; flex-direction:column; gap:8px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1;"></div>
         <div id="vas-desc-box" style="display:none; margin-top:8px; padding:10px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; font-size:12px; color:#92400e; line-height:1.5; white-space:pre-line;"></div>
       </div>
-      <div class="form-row" style="grid-template-columns: 2fr 1fr;">
+            <div class="form-row" style="grid-template-columns: 2fr 1fr;">
         <div class="form-group">
           <label>휴대폰 보험 선택</label>
           <select id="insurance-select" onchange="onInsuranceChange()"></select>
         </div>
         <div class="form-group">
           <label>월 보험료 (원)</label>
-         <input type="text" inputmode="numeric" class="money-input" id="insurance-price" value="0" oninput="onMoneyInput(this, calculate)">
+          <input type="number" id="insurance-price" value="0" oninput="calculate()">
         </div>
       </div>
-    </div>
+      <div id="ins-desc-box" style="display:none; margin-top:-4px; margin-bottom:10px; padding:10px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; font-size:12px; color:#1e3a8a; line-height:1.55; white-space:pre-line;"></div>
+        </div>
     <div class="card">
       <div class="card-title">4. 할인 유형별 월 납부액 비교</div>
       <div class="compare-grid">
@@ -472,45 +473,45 @@
       }
     ]
   };
-      const INSURANCE_DATA = {
+        const INSURANCE_DATA = {
     SKT: [
-      { name: "가입안함", price: 0 },
-      { name: "T올케어플러스6 갤럭시 (일반/플러스)", price: 5900 },
-      { name: "T올케어플러스6 갤럭시 울트라", price: 7200 },
-      { name: "T올케어플러스6 플립 (폴더블)", price: 7500 },
-      { name: "T올케어플러스6 폴드 (폴더블)", price: 9500 },
-      { name: "T올케어플러스6 아이폰 (일반/플러스)", price: 6900 },
-      { name: "T올케어플러스6 아이폰 Pro / Pro Max", price: 8900 },
-      { name: "T올케어플러스6 파손형 (플래티넘)", price: 3900 }
+      { name: "가입안함", price: 0, desc: "" },
+      { name: "T올케어플러스6 갤럭시 (일반/플러스)", price: 5900, desc: "■ T올케어플러스6 갤럭시 일반/플러스 (월 5,900원)\n- 보장구분: 분실 + 파손 + 침수 + 배터리 교체 + 스마일콜\n- 자기부담금: 분실 시 손해액의 25~30% / 파손 수리비의 25~30% (최소 3만원)\n- 특징: 당일 퀵배송 교체 및 24시간 상담 지원" },
+      { name: "T올케어플러스6 갤럭시 울트라", price: 7200, desc: "■ T올케어플러스6 갤럭시 울트라 (월 7,200원)\n- 보장구분: 분실 + 파손 + 침수 + 배터리 교체 + 액정 파손 특화\n- 자기부담금: 분실 시 손해액의 25~30% / 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "T올케어플러스6 플립 (폴더블)", price: 7500, desc: "■ T올케어플러스6 플립 (월 7,500원)\n- 보장구분: 분실 + 파손(폴더블 내부/외부 디스플레이 포함) + 배터리 교체\n- 자기부담금: 분실 시 손해액의 25~30% / 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "T올케어플러스6 폴드 (폴더블)", price: 9500, desc: "■ T올케어플러스6 폴드 (월 9,500원)\n- 보장구분: 분실 + 파손(폴더블 디스플레이 포함) + 배터리 교체 + 리퍼 지원\n- 자기부담금: 분실 시 손해액의 25~30% / 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "T올케어플러스6 아이폰 (일반/플러스)", price: 6900, desc: "■ T올케어플러스6 아이폰 일반/플러스 (월 6,900원)\n- 보장구분: 분실 + 파손 + 리퍼 교체 + 배터리 성능 저하 교체\n- 자기부담금: 분실 시 손해액의 25~30% / 부분수리·리퍼 비용의 25~30%" },
+      { name: "T올케어플러스6 아이폰 Pro / Pro Max", price: 8900, desc: "■ T올케어플러스6 아이폰 Pro / Pro Max (월 8,900원)\n- 보장구분: 분실 + 파손 + 리퍼 교체 + 배터리 교체\n- 자기부담금: 분실 시 손해액의 25~30% / 부분수리·리퍼 비용의 25~30%" },
+      { name: "T올케어플러스6 파손형 (플래티넘)", price: 3900, desc: "■ T올케어플러스6 파손형 (월 3,900원 / ※ 분실 제외)\n- 보장구분: 파손 + 침수 수리비 전용 보장 (분실 보장 제외)\n- 자기부담금: 파손 수리비의 25~30% (최소 3만원)" }
     ],
     KT: [
-      { name: "가입안함", price: 0 },
-      { name: "KT 365폰케어 갤럭시 일반", price: 5500 },
-      { name: "KT 365폰케어 갤럭시 일반 (VVIP 차감)", price: 1000 },
-      { name: "KT 365폰케어 갤럭시 울트라", price: 6700 },
-      { name: "KT 365폰케어 갤럭시 울트라 (VVIP 차감)", price: 2200 },
-      { name: "KT 365폰케어 플립", price: 7000 },
-      { name: "KT 365폰케어 플립 (VVIP 차감)", price: 2500 },
-      { name: "KT 365폰케어 폴드", price: 9200 },
-      { name: "KT 365폰케어 폴드 (VVIP 차감)", price: 4700 },
-      { name: "KT 365폰케어 아이폰 일반", price: 6500 },
-      { name: "KT 365폰케어 아이폰 일반 (VVIP 차감)", price: 2000 },
-      { name: "KT 365폰케어 아이폰 Pro / Max", price: 8500 },
-      { name: "KT 365폰케어 아이폰 Pro / Max (VVIP 차감)", price: 4000 },
-      { name: "KT 365폰케어 파손형", price: 3800 },
-      { name: "KT 365폰케어 파손형 (VVIP 차감)", price: 0 }
+      { name: "가입안함", price: 0, desc: "" },
+      { name: "KT 365폰케어 갤럭시 일반", price: 5500, desc: "■ KT 365폰케어 갤럭시 일반 (월 5,500원)\n- 보장구분: 분실 + 파손 + 침수 + 배터리 교체 + 새폰 교체 지원\n- 자기부담금: 분실 시 출고가(보상한도)의 25~30% / 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "KT 365폰케어 갤럭시 일반 (VVIP 차감)", price: 1000, desc: "■ KT 365폰케어 갤럭시 일반 - VVIP 멤버십 차감 (월 1,000원)\n- 보장구분: 기본형과 동일 (분실 + 파손 + 배터리 교체)\n- 혜택: KT VVIP 멤버십 포인트 월 4,500원 차감 적용 (포인트 소진 시 정상가 청구)" },
+      { name: "KT 365폰케어 갤럭시 울트라", price: 6700, desc: "■ KT 365폰케어 갤럭시 울트라 (월 6,700원)\n- 보장구분: 분실 + 파손 + 침수 + 배터리 교체\n- 자기부담금: 분실 시 보상한도의 25~30% / 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "KT 365폰케어 갤럭시 울트라 (VVIP 차감)", price: 2200, desc: "■ KT 365폰케어 갤럭시 울트라 - VVIP 멤버십 차감 (월 2,200원)\n- 혜택: KT VVIP 멤버십 포인트 월 4,500원 차감 적용 (보장내용 기본형과 동일)" },
+      { name: "KT 365폰케어 플립", price: 7000, desc: "■ KT 365폰케어 플립 (월 7,000원)\n- 보장구분: 분실 + 파손(폴더블 디스플레이 포함) + 배터리 교체\n- 자기부담금: 분실 시 보상한도의 25~30% / 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "KT 365폰케어 플립 (VVIP 차감)", price: 2500, desc: "■ KT 365폰케어 플립 - VVIP 멤버십 차감 (월 2,500원)\n- 혜택: KT VVIP 멤버십 포인트 월 4,500원 차감 적용 (보장내용 기본형과 동일)" },
+      { name: "KT 365폰케어 폴드", price: 9200, desc: "■ KT 365폰케어 폴드 (월 9,200원)\n- 보장구분: 분실 + 파손(폴더블 디스플레이 포함) + 배터리 교체\n- 자기부담금: 분실 시 보상한도의 25~30% / 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "KT 365폰케어 폴드 (VVIP 차감)", price: 4700, desc: "■ KT 365폰케어 폴드 - VVIP 멤버십 차감 (월 4,700원)\n- 혜택: KT VVIP 멤버십 포인트 월 4,500원 차감 적용 (보장내용 기본형과 동일)" },
+      { name: "KT 365폰케어 아이폰 일반", price: 6500, desc: "■ KT 365폰케어 아이폰 일반 (월 6,500원)\n- 보장구분: 분실 + 파손 + 리퍼 교체 + 배터리 교체\n- 자기부담금: 분실 시 보상한도의 25~30% / 수리·리퍼비의 25~30%" },
+      { name: "KT 365폰케어 아이폰 일반 (VVIP 차감)", price: 2000, desc: "■ KT 365폰케어 아이폰 일반 - VVIP 멤버십 차감 (월 2,000원)\n- 혜택: KT VVIP 멤버십 포인트 월 4,500원 차감 적용 (보장내용 기본형과 동일)" },
+      { name: "KT 365폰케어 아이폰 Pro / Max", price: 8500, desc: "■ KT 365폰케어 아이폰 Pro / Max (월 8,500원)\n- 보장구분: 분실 + 파손 + 리퍼 교체 + 배터리 교체\n- 자기부담금: 분실 시 보상한도의 25~30% / 수리·리퍼비의 25~30%" },
+      { name: "KT 365폰케어 아이폰 Pro / Max (VVIP 차감)", price: 4000, desc: "■ KT 365폰케어 아이폰 Pro / Max - VVIP 멤버십 차감 (월 4,000원)\n- 혜택: KT VVIP 멤버십 포인트 월 4,500원 차감 적용 (보장내용 기본형과 동일)" },
+      { name: "KT 365폰케어 파손형", price: 3800, desc: "■ KT 365폰케어 파손형 (월 3,800원 / ※ 분실 제외)\n- 보장구분: 파손 + 침수 수리비 전용 보장 (분실 보장 제외)\n- 자기부담금: 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "KT 365폰케어 파손형 (VVIP 차감)", price: 0, desc: "■ KT 365폰케어 파손형 - VVIP 멤버십 차감 (월 0원 / ※ 분실 제외)\n- 혜택: KT VVIP 멤버십 포인트 월 3,800원 전액 차감 적용 (파손 전용)" }
     ],
     LGU: [
-      { name: "가입안함", price: 0 },
-      { name: "폰 안심패스 갤럭시 (일반/플러스)", price: 5900 },
-      { name: "폰 안심패스 갤럭시 울트라", price: 7100 },
-      { name: "폰 안심패스 플립", price: 7400 },
-      { name: "폰 안심패스 폴드", price: 9400 },
-      { name: "폰 안심패스 아이폰 (일반/플러스)", price: 6800 },
-      { name: "폰 안심패스 아이폰 Pro / Max", price: 8800 },
-      { name: "폰 안심패스 파손보장형", price: 3800 },
-      { name: "폰교체 슬림 (바형 일반/프로)", price: 4900 },
-      { name: "폰교체 슬림 (폴더블 플립/폴드)", price: 6900 }
+      { name: "가입안함", price: 0, desc: "" },
+      { name: "폰 안심패스 갤럭시 (일반/플러스)", price: 5900, desc: "■ 폰 안심패스 갤럭시 일반/플러스 (월 5,900원)\n- 보장구분: 분실 + 파손 + 침수 + 배터리 교체 + 당일 배송 교체\n- 자기부담금: 분실 시 손해액의 25~30% / 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "폰 안심패스 갤럭시 울트라", price: 7100, desc: "■ 폰 안심패스 갤럭시 울트라 (월 7,100원)\n- 보장구분: 분실 + 파손 + 침수 + 배터리 교체\n- 자기부담금: 분실 시 손해액의 25~30% / 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "폰 안심패스 플립", price: 7400, desc: "■ 폰 안심패스 플립 (월 7,400원)\n- 보장구분: 분실 + 파손(폴더블 디스플레이 포함) + 배터리 교체\n- 자기부담금: 분실 시 손해액의 25~30% / 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "폰 안심패스 폴드", price: 9400, desc: "■ 폰 안심패스 폴드 (월 9,400원)\n- 보장구분: 분실 + 파손(폴더블 디스플레이 포함) + 배터리 교체\n- 자기부담금: 분실 시 손해액의 25~30% / 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "폰 안심패스 아이폰 (일반/플러스)", price: 6800, desc: "■ 폰 안심패스 아이폰 일반/플러스 (월 6,800원)\n- 보장구분: 분실 + 파손 + 리퍼 교체 + 배터리 교체\n- 자기부담금: 분실 시 손해액의 25~30% / 수리·리퍼비의 25~30%" },
+      { name: "폰 안심패스 아이폰 Pro / Max", price: 8800, desc: "■ 폰 안심패스 아이폰 Pro / Max (월 8,800원)\n- 보장구분: 분실 + 파손 + 리퍼 교체 + 배터리 교체\n- 자기부담금: 분실 시 손해액의 25~30% / 수리·리퍼비의 25~30%" },
+      { name: "폰 안심패스 파손보장형", price: 3800, desc: "■ 폰 안심패스 파손보장형 (월 3,800원 / ※ 분실 제외)\n- 보장구분: 파손 + 침수 수리비 전용 보장 (분실 보장 제외)\n- 자기부담금: 파손 수리비의 25~30% (최소 3만원)" },
+      { name: "폰교체 슬림 (바형 일반/프로)", price: 4900, desc: "■ 폰교체 슬림 - 바형 일반/프로 (월 4,900원 / ※ 분실 제외)\n- 보장구분: 파손·고장 시 동급(또는 유사급) 리퍼 단말기로 1:1 교체 서비스 (연 1~2회)\n- 자기부담금: 교체 신청 시 단말기 출고가 등급별 정액 교체수수료(출고가의 약 10~15% 수준) 납부" },
+      { name: "폰교체 슬림 (폴더블 플립/폴드)", price: 6900, desc: "■ 폰교체 슬림 - 폴더블 플립/폴드 (월 6,900원 / ※ 분실 제외)\n- 보장구분: 폴더블 파손·고장 시 리퍼 단말기로 1:1 교체 서비스\n- 자기부담금: 교체 신청 시 단말기 등급별 정액 교체수수료 납부" }
     ]
   };
 
@@ -714,10 +715,20 @@
     calculate();
   }
 
-  function onInsuranceChange() {
+    function onInsuranceChange() {
     const idx = document.getElementById("insurance-select").value;
     const ins = (INSURANCE_DATA[currentCarrier] || [])[idx];
     document.getElementById("insurance-price").value = ins ? ins.price : 0;
+
+    const descBox = document.getElementById("ins-desc-box");
+    if (descBox) {
+      if (ins && ins.desc) {
+        descBox.style.display = "block";
+        descBox.textContent = ins.desc;
+      } else {
+        descBox.style.display = "none";
+      }
+    }
     calculate();
   }
   function onFamilyBundleChange() {
@@ -1097,6 +1108,7 @@
     document.getElementById("vas-desc-box").style.display = "none";
     document.getElementById("insurance-select").value = 0;
     document.getElementById("insurance-price").value = 0;
+    const insDesc = document.getElementById("ins-desc-box"); if (insDesc) insDesc.style.display = "none";
     resetPlanChange();
     calculate(); 
         }      
