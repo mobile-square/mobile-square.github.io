@@ -641,20 +641,26 @@
     sel.innerHTML = list.map((d, i) => `<option value="${i}" ${i === 1 ? "selected" : ""}>${d.name}</option>`).join("");
   }
 
-  function initPlans(carrier) {
+    function initPlans(carrier) {
     const sel = document.getElementById("plan-select");
     const db = SHEET_DB[carrier];
     const list = db ? db.plans : (PLANS[carrier] || PLANS.SKT);
-    const defaultIdx = list.length > 3 ? 3 : (list.length > 1 ? 1 : 0);
+
+    const targetMap = { SKT: "베스트109", KT: "초이스110", LGU: "플러스플랜115" };
+    const keyword = targetMap[carrier] || "";
+    let defaultIdx = list.findIndex(p => p.name.replace(/\s/g, "").includes(keyword));
+    if (defaultIdx < 0) defaultIdx = list.length > 1 ? 1 : 0;
+
     sel.innerHTML = list.map((p, i) => `<option value="${i}" ${i === defaultIdx ? "selected" : ""}>${p.name}</option>`).join("");
     if (list[defaultIdx] && list[defaultIdx].price > 0) {
       document.getElementById("plan-price").value = list[defaultIdx].price;
     }
+
     const chgSel = document.getElementById("change-plan-select");
     if (chgSel) {
       chgSel.innerHTML = `<option value="-1">변경할 요금제 선택</option>` + list.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
     }
-    }  
+  }
   function initFamilyBundles(carrier) {
     const sel = document.getElementById("family-bundle-select");
     const list = FAMILY_BUNDLES[carrier] || FAMILY_BUNDLES.SKT;
