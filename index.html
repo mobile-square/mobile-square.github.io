@@ -252,6 +252,55 @@
         <button class="btn-print" onclick="printForm('public')">🖨️ 공시 신청서 인쇄</button>
         <button class="btn-print" style="background:#2563eb;" onclick="printForm('contract')">🖨️ 선약 신청서 인쇄</button>
         <button class="btn-reset" onclick="resetForm()">초기화</button>
+      </div>      
+            <!-- 요금제 변경 시 월 예상 청구금액 -->
+      <div style="margin-top:20px; border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#fff;">
+        <div style="background:#ea6c20; color:#fff; padding:10px 14px; font-weight:800; font-size:14px; display:flex; justify-content:space-between; align-items:center;">
+          <span>🔄 요금제 변경 시 월 예상 청구금액</span>
+          <label style="margin:0; font-size:12.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <input type="checkbox" id="change-plan-include-vas" onchange="calcPlanChange()"> 부가서비스/보험 포함
+          </label>
+        </div>
+        <div style="padding:14px;">
+          <div style="display:grid; grid-template-columns: 1.5fr 1fr auto; gap:8px; align-items:center; margin-bottom:10px;">
+            <select id="change-plan-select" onchange="onChangePlanSelect()" style="padding:8px 10px; font-size:13.5px;"></select>
+            <input type="number" id="change-plan-price" value="0" placeholder="변경 기본료" oninput="calcPlanChange()" style="padding:8px 10px; font-size:13.5px;">
+            <button type="button" onclick="resetPlanChange()" style="padding:8px 10px; background:#ef4444; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer; font-size:12px;">R</button>
+          </div>
+          <div style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:13.5px; font-weight:700; color:#1e293b;">변경 시 월 청구금액 <span style="font-size:11.5px; color:#64748b; font-weight:400;">(VAT 포함)</span></div>
+              <div id="change-plan-detail" style="font-size:12px; color:#64748b; margin-top:4px;">단말기 0원 + 통신요금 0원</div>
+            </div>
+            <div id="change-plan-total" style="font-size:21px; font-weight:900; color:#ea6c20;">0원</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 유지기간 / 해지·변경 가능일 계산기 (M+1, M+3, D+95, D+186) -->
+      <div style="margin-top:14px; border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#fff;">
+        <div style="background:#1e293b; color:#fff; padding:9px 14px; font-weight:700; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span>📅 유지기간 날짜 계산 (개통일 기준)</span>
+          <input type="date" id="open-date-input" onchange="calcMaintenanceDates()" style="padding:3px 8px; border-radius:5px; border:none; font-size:12.5px; font-weight:700; color:#1e293b;">
+        </div>
+        <div style="padding:12px; display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; text-align:center;">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 4px;">
+            <div style="font-size:11.5px; font-weight:700; color:#64748b;">M+1 (익월 1일)</div>
+            <div id="date-m1" style="font-size:13px; font-weight:800; color:#0f172a; margin-top:4px;">-</div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 4px;">
+            <div style="font-size:11.5px; font-weight:700; color:#64748b;">M+3 (3개월 뒤 1일)</div>
+            <div id="date-m3" style="font-size:13px; font-weight:800; color:#0f172a; margin-top:4px;">-</div>
+          </div>
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 4px;">
+            <div style="font-size:11.5px; font-weight:700; color:#2563eb;">D+95일 (회선유지)</div>
+            <div id="date-d95" style="font-size:13px; font-weight:800; color:#1d4ed8; margin-top:4px;">-</div>
+          </div>
+          <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; padding:8px 4px;">
+            <div style="font-size:11.5px; font-weight:700; color:#ea6c20;">D+186일 (공시유지)</div>
+            <div id="date-d186" style="font-size:13px; font-weight:800; color:#c2410c; margin-top:4px;">-</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -456,6 +505,7 @@
     initFamilyBundles("SKT");
     initVasAndInsurance("SKT");
     calculate();
+    initMaintenanceDates();
     loadAllSheets();
   };
 
@@ -555,6 +605,10 @@
     sel.innerHTML = list.map((p, i) => `<option value="${i}" ${i === defaultIdx ? "selected" : ""}>${p.name}</option>`).join("");
     if (list[defaultIdx] && list[defaultIdx].price > 0) {
       document.getElementById("plan-price").value = list[defaultIdx].price;
+    const chgSel = document.getElementById("change-plan-select");
+    if (chgSel) {
+      chgSel.innerHTML = `<option value="-1">변경할 요금제 선택</option>` + list.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+    }
     }
   }
 
@@ -842,6 +896,7 @@
     const con24Sum = conPrincipal + (conInst.monthlyInterest * currentInst) + (conPlanMonthly * 24);
     if (pub24Sum <= con24Sum) boxPub.classList.add("best");
     else boxCon.classList.add("best");
+    calcPlanChange();
   }
 
   function copyEstimate() {
@@ -888,6 +943,94 @@
     document.getElementById("insurance-select").value = 0;
     document.getElementById("insurance-price").value = 0;
     calculate();
+    function initMaintenanceDates() {
+    const inp = document.getElementById("open-date-input");
+    if (!inp) return;
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    inp.value = `${yyyy}-${mm}-${dd}`;
+    calcMaintenanceDates();
+  }
+
+  function fmtDateKr(d) {
+    const week = ["일", "월", "화", "수", "목", "금", "토"];
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${d.getFullYear()}.${m}.${day}(${week[d.getDay()]})`;
+  }
+
+  function calcMaintenanceDates() {
+    const inp = document.getElementById("open-date-input");
+    if (!inp || !inp.value) return;
+    const [y, m, d] = inp.value.split("-").map(Number);
+
+    const m1 = new Date(y, m, 1);
+    const m3 = new Date(y, m + 2, 1);
+    const d95 = new Date(y, m - 1, d + 95);
+    const d186 = new Date(y, m - 1, d + 186);
+
+    document.getElementById("date-m1").textContent = fmtDateKr(m1);
+    document.getElementById("date-m3").textContent = fmtDateKr(m3);
+    document.getElementById("date-d95").textContent = fmtDateKr(d95);
+    document.getElementById("date-d186").textContent = fmtDateKr(d186);
+  }
+
+  function onChangePlanSelect() {
+    const db = SHEET_DB[currentCarrier];
+    const list = db ? db.plans : (PLANS[currentCarrier] || PLANS.SKT);
+    const idx = Number(document.getElementById("change-plan-select").value);
+    if (idx >= 0 && list[idx]) {
+      document.getElementById("change-plan-price").value = list[idx].price || 0;
+    }
+    calcPlanChange();
+  }
+
+  function resetPlanChange() {
+    document.getElementById("change-plan-select").value = "-1";
+    document.getElementById("change-plan-price").value = 0;
+    calcPlanChange();
+  }
+
+  function calcPlanChange() {
+    const chgSel = document.getElementById("change-plan-select");
+    const chgBase = Number(document.getElementById("change-plan-price").value) || 0;
+    const detailEl = document.getElementById("change-plan-detail");
+    const totalEl = document.getElementById("change-plan-total");
+    if (!detailEl || !totalEl) return;
+
+    if (chgBase <= 0 && (!chgSel || chgSel.value === "-1")) {
+      detailEl.textContent = "단말기 0원 + 통신요금 0원";
+      totalEl.textContent = "0원";
+      return;
+    }
+
+    const mode = document.querySelector('input[name="disc-mode"]:checked').value;
+    const isContract = (mode === "contract");
+    const devMonthly = Number((isContract ? document.getElementById("con-dev-monthly").textContent : document.getElementById("pub-dev-monthly").textContent).replace(/[^0-9]/g, "")) || 0;
+
+    const con25 = isContract ? Math.floor(chgBase * 0.25) : 0;
+    const welfare = getWelfareDiscount(chgBase);
+    const bundleDisc = Number(document.getElementById("bundle-discount").value) || 0;
+    const cardDisc = Number(document.getElementById("card-discount").value) || 0;
+
+    let vasTotal = 0;
+    const vasList = VAS_DATA[currentCarrier] || [];
+    document.querySelectorAll(".vas-chk:checked").forEach(chk => {
+      const item = vasList[chk.dataset.idx];
+      if (item) vasTotal += item.price;
+    });
+    const insPrice = Number(document.getElementById("insurance-price").value) || 0;
+    const includeVas = document.getElementById("change-plan-include-vas").checked;
+    const extraVas = includeVas ? (vasTotal + insPrice) : 0;
+
+    const commMonthly = Math.max(0, chgBase - con25 - welfare - bundleDisc - cardDisc) + extraVas;
+    const total = devMonthly + commMonthly;
+
+    detailEl.textContent = `단말기 ${fmt(devMonthly)} + 통신요금 ${fmt(commMonthly)}`;
+    totalEl.textContent = fmt(total);
+  }
   }
   function printForm(type) {
     const logoMap = {
