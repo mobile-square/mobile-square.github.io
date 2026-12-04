@@ -275,33 +275,7 @@
             <div id="change-plan-total" style="font-size:21px; font-weight:900; color:#ea6c20;">0원</div>
           </div>
         </div>
-      </div>
-
-      <!-- 유지기간 / 해지·변경 가능일 계산기 (M+1, M+3, D+95, D+186) -->
-      <div style="margin-top:14px; border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#fff;">
-        <div style="background:#1e293b; color:#fff; padding:9px 14px; font-weight:700; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <span>📅 유지기간 날짜 계산 (개통일 기준)</span>
-          <input type="date" id="open-date-input" onchange="calcMaintenanceDates()" style="padding:3px 8px; border-radius:5px; border:none; font-size:12.5px; font-weight:700; color:#1e293b;">
-        </div>
-        <div style="padding:12px; display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; text-align:center;">
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 4px;">
-            <div style="font-size:11.5px; font-weight:700; color:#64748b;">M+1개월</div>
-            <div id="date-m1" style="font-size:13px; font-weight:800; color:#0f172a; margin-top:4px;">-</div>
-          </div>
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 4px;">
-            <div style="font-size:11.5px; font-weight:700; color:#64748b;">M+3개월</div>
-            <div id="date-m3" style="font-size:13px; font-weight:800; color:#0f172a; margin-top:4px;">-</div>
-          </div>
-          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 4px;">
-            <div style="font-size:11.5px; font-weight:700; color:#2563eb;">D+95일</div>
-            <div id="date-d95" style="font-size:13px; font-weight:800; color:#1d4ed8; margin-top:4px;">-</div>
-          </div>
-          <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; padding:8px 4px;">
-            <div style="font-size:11.5px; font-weight:700; color:#ea6c20;">D+186일</div>
-            <div id="date-d186" style="font-size:13px; font-weight:800; color:#c2410c; margin-top:4px;">-</div>
-             </div>
-  </div>
-</div>
+      </div>   
 <script>
   const STAFF_ACCOUNTS = {
     "admin":  { pw: "1234", name: "관리자", store: "휴대폰광장 본점", phone: "063-452-4288" },
@@ -1035,90 +1009,7 @@
     document.getElementById("insurance-select").value = 0;
     document.getElementById("insurance-price").value = 0;
     resetPlanChange();
-    calculate();
-  }
-  function fmtDateKr(d) {
-    const week = ["일", "월", "화", "수", "목", "금", "토"];
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${d.getFullYear()}.${m}.${day}(${week[d.getDay()]})`;
-  }
-
-  function calcMaintenanceDates() {
-    const inp = document.getElementById("open-date-input");
-    if (!inp || !inp.value) return;
-    const [y, m, d] = inp.value.split("-").map(Number);
-
-    const m1 = new Date(y, m, 1);
-    const m3 = new Date(y, m + 2, 1);
-    const d95 = new Date(y, m - 1, d + 95);
-    const d186 = new Date(y, m - 1, d + 186);
-
-    document.getElementById("date-m1").textContent = fmtDateKr(m1);
-    document.getElementById("date-m3").textContent = fmtDateKr(m3);
-    document.getElementById("date-d95").textContent = fmtDateKr(d95);
-    document.getElementById("date-d186").textContent = fmtDateKr(d186);
-  }
-
-  function onChangePlanSelect() {
-    const db = SHEET_DB[currentCarrier];
-    const list = db ? db.plans : (PLANS[currentCarrier] || PLANS.SKT);
-    const idx = Number(document.getElementById("change-plan-select").value);
-    if (idx >= 0 && list[idx]) {
-      document.getElementById("change-plan-price").value = list[idx].price || 0;
-    }
-    calcPlanChange();
-  }
-
-  function resetPlanChange() {
-    document.getElementById("change-plan-select").value = "-1";
-    document.getElementById("change-plan-price").value = 0;
-    calcPlanChange();
-  }
-
-    function calcPlanChange() {
-    const chgSel = document.getElementById("change-plan-select");
-    const chgPriceEl = document.getElementById("change-plan-price");
-    const detailEl = document.getElementById("change-plan-detail");
-    const totalEl = document.getElementById("change-plan-total");
-    if (!detailEl || !totalEl || !chgPriceEl) return;
-
-    const chgBase = Number(chgPriceEl.value) || 0;
-    if (chgBase <= 0 && (!chgSel || chgSel.value === "-1")) {
-      detailEl.textContent = "단말기 0원 + 통신요금 0원";
-      totalEl.textContent = "0원";
-      return;
-    }
-
-    const modeEl = document.querySelector('input[name="disc-mode"]:checked');
-    const isContract = modeEl ? (modeEl.value === "contract") : false;
-    const devText = isContract
-      ? (document.getElementById("con-dev-monthly")?.textContent || "0")
-      : (document.getElementById("pub-dev-monthly")?.textContent || "0");
-    const devMonthly = Number(devText.replace(/[^0-9]/g, "")) || 0;
-
-    const con25 = isContract ? Math.floor(chgBase * 0.25) : 0;
-    const welfare = getWelfareDiscount(chgBase);
-    const bundleDisc = Number(document.getElementById("bundle-discount")?.value) || 0;
-    const cardDisc = Number(document.getElementById("card-discount")?.value) || 0;
-
-    let vasTotal = 0;
-    const vasList = VAS_DATA[currentCarrier] || [];
-    document.querySelectorAll(".vas-chk:checked").forEach(chk => {
-      const item = vasList[chk.dataset.idx];
-      if (item) vasTotal += item.price;
-    });
-    const insPrice = Number(document.getElementById("insurance-price")?.value) || 0;
-    const includeVas = document.getElementById("change-plan-include-vas")?.checked || false;
-    const extraVas = includeVas ? (vasTotal + insPrice) : 0;
-
-    const commMonthly = Math.max(0, chgBase - con25 - welfare - bundleDisc - cardDisc) + extraVas;
-    const total = devMonthly + commMonthly;
-
-    detailEl.textContent = `단말기 ${fmt(devMonthly)} + 통신요금 ${fmt(commMonthly)}`;
-    totalEl.textContent = fmt(total);
-  }
-  }
+    calculate(); 
   function printForm(type) {
     const logoMap = {
       SKT: { logo: "SK <span style='font-weight:700;font-size:21px;'>telecom</span>", title: "T폼 신청서 사전 양식", color: "#e11d48" },
