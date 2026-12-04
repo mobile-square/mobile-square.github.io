@@ -632,9 +632,7 @@
     if (chgSel) {
       chgSel.innerHTML = `<option value="-1">변경할 요금제 선택</option>` + list.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
     }
-    }
-  }
-
+    }  
   function initFamilyBundles(carrier) {
     const sel = document.getElementById("family-bundle-select");
     const list = FAMILY_BUNDLES[carrier] || FAMILY_BUNDLES.SKT;
