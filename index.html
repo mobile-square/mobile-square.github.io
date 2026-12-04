@@ -1036,34 +1036,28 @@
     resetPlanChange();
     calculate(); 
         }      
-    function printForm(type) {
+      function printForm(type) {
     const logoMap = {
       SKT: { logo: "SK <span style='font-weight:700;font-size:21px;'>telecom</span>", title: "T폼 신청서 사전 양식", color: "#e11d48" },
-      KT: { logo: "KT", title: "개통 신청서 사전 양식", color: "#dc2626" },
-      LGU: { logo: "LG U+", title: "개통 신청서 사전 양식", color: "#db2777" }
+      KT:  { logo: "KT", title: "개통 신청서 사전 양식", color: "#dc2626" },
+      LGU: { logo: "LG U+", title: "U+ 페이퍼 신청서 사전 양식", color: "#db2777" }
     };
     const info = logoMap[currentCarrier] || logoMap.SKT;
     const devSel = document.getElementById("device-select");
     const planSel = document.getElementById("plan-select");
     const devName = devSel.options[devSel.selectedIndex].text;
     const planName = planSel.options[planSel.selectedIndex].text;
-    const devPrice = document.getElementById("pub-dev-price").textContent;
-    const planBase = document.getElementById("pub-plan-base").textContent;
+    const devPrice = document.getElementById("pub-dev-price").textContent.replace("원", "");
+    const planBase = document.getElementById("pub-plan-base").textContent.replace("원", "");
     const instMonths = currentInst === 0 ? "일시불" : currentInst + " 개월";
-    const welfareDisc = document.getElementById("pub-welfare-disc").textContent.replace("-", "");
+    const welfareDisc = document.getElementById("pub-welfare-disc").textContent.replace("-", "").replace("원", "");
     const fbSel = document.getElementById("family-bundle-select");
-    const fbName = fbSel.selectedIndex > 0 ? fbSel.options[fbSel.selectedIndex].text + " / " : "";
-    const bundleDisc = fbName + fmt(Number(document.getElementById("bundle-discount").value) || 0);
-    const cardDisc = fmt(Number(document.getElementById("card-discount").value) || 0);
+    const fbText = fbSel.selectedIndex > 0 ? fbSel.options[fbSel.selectedIndex].text : "미적용";
+    const bundleDisc = (Number(document.getElementById("bundle-discount").value) || 0).toLocaleString("ko-KR");
+    const cardDisc = (Number(document.getElementById("card-discount").value) || 0).toLocaleString("ko-KR");
 
     const insSel = document.getElementById("insurance-select");
     const insText = insSel.selectedIndex > 0 ? insSel.options[insSel.selectedIndex].text : "";
-    const insCheckHtml = insSel.selectedIndex === 0
-      ? "□ 파손보험 &nbsp; □ 분실,파손보험 &nbsp; ☑ 미가입"
-      : (insText.includes("파손형") || insText.includes("파손보장")
-          ? "☑ 파손보험 &nbsp; □ 분실,파손보험 &nbsp; □ 미가입"
-          : "□ 파손보험 &nbsp; ☑ 분실,파손보험 &nbsp; □ 미가입");
-
     const vasNames = [];
     document.querySelectorAll(".vas-chk:checked").forEach(chk => {
       const item = (VAS_DATA[currentCarrier] || [])[chk.dataset.idx];
@@ -1074,20 +1068,20 @@
     let discType, pubSub, etcSub, conDisc, principal, devMonthly, monthlyTotal;
     if (type === "public") {
       discType = "공시지원금 기준";
-      pubSub = fmt(Number(document.getElementById("public-subsidy").value) || 0);
-      etcSub = document.getElementById("pub-etc-sub").textContent.replace("-", "");
-      conDisc = "0원";
-      principal = document.getElementById("pub-principal").textContent;
-      devMonthly = document.getElementById("pub-dev-monthly").textContent;
-      monthlyTotal = document.getElementById("pub-total").textContent;
+      pubSub = (Number(document.getElementById("public-subsidy").value) || 0).toLocaleString("ko-KR");
+      etcSub = document.getElementById("pub-etc-sub").textContent.replace("-", "").replace("원", "");
+      conDisc = "0";
+      principal = document.getElementById("pub-principal").textContent.replace("원", "");
+      devMonthly = document.getElementById("pub-dev-monthly").textContent.replace("원", "");
+      monthlyTotal = document.getElementById("pub-total").textContent.replace("원", "");
     } else {
       discType = "선택약정(25%) 기준";
-      pubSub = "0원";
-      etcSub = document.getElementById("con-etc-sub").textContent.replace("-", "");
-      conDisc = document.getElementById("con-25-disc").textContent.replace("-", "");
-      principal = document.getElementById("con-principal").textContent;
-      devMonthly = document.getElementById("con-dev-monthly").textContent;
-      monthlyTotal = document.getElementById("con-total").textContent;
+      pubSub = "0";
+      etcSub = document.getElementById("con-etc-sub").textContent.replace("-", "").replace("원", "");
+      conDisc = document.getElementById("con-25-disc").textContent.replace("-", "").replace("원", "");
+      principal = document.getElementById("con-principal").textContent.replace("원", "");
+      devMonthly = document.getElementById("con-dev-monthly").textContent.replace("원", "");
+      monthlyTotal = document.getElementById("con-total").textContent.replace("원", "");
     }
 
     const loggedId = sessionStorage.getItem("loggedInStaff");
@@ -1099,36 +1093,43 @@
     const storeManager = (staffInfo && staffInfo.manager) ? staffInfo.manager : "김현곤";
     const now = new Date();
     const todayStr = `${now.getFullYear()} . ${String(now.getMonth() + 1).padStart(2, "0")} . ${String(now.getDate()).padStart(2, "0")}`;
-    const planAndBundle = `${planName}${fbSel.selectedIndex > 0 ? " (" + fbSel.options[fbSel.selectedIndex].text + ")" : ""}`;
-
     const win = window.open("", "_blank", "width=850,height=1100");
     win.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>신청서 및 가입안내서 인쇄</title>
     <style>
       * { box-sizing: border-box; }
       @page { size: A4 portrait; margin: 0; }
-      html, body { width: 210mm; margin: 0; padding: 0; font-family: 'Malgun Gothic', sans-serif; color: #222; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .page-wrap { width: 210mm; height: 296mm; padding: 25mm 21mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; }
+      html, body { width: 210mm; margin: 0; padding: 0; font-family: 'Malgun Gothic', sans-serif; color: #1e293b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page-wrap { width: 210mm; height: 296mm; padding: 18mm 18mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; }
       .page2-wrap { width: 210mm; height: 296mm; padding: 14mm 16mm; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
-      .p-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 6px; }
-      .p-header h1 { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: -0.8px; }
-      .p-notice { font-size: 8.8px; color: #666; margin-top: 2px; letter-spacing: -0.3px; }
-      .p-top-checks { font-size: 10.5px; line-height: 1.5; color: #333; letter-spacing: -0.4px; }
-      .p-top-checks span.lbl { display: inline-block; width: 46px; color: #666; font-weight: 700; }
-      .p-section { display: flex; width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+      .p-header { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 8px; margin-bottom: 4px; }
+      .p-header h1 { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -0.8px; color: #111827; }
+      .p-notice { font-size: 8.5px; color: #64748b; margin-top: 3px; letter-spacing: -0.3px; }
+      .p-top-checks { font-size: 10.5px; line-height: 1.55; color: #334155; letter-spacing: -0.4px; border-left: 3px solid ${info.color}; padding-left: 10px; }
+      .p-top-checks span.lbl { display: inline-block; width: 46px; color: #64748b; font-weight: 700; }
+      .p-section { display: flex; width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; margin-bottom: 6px; background: #fff; }
       .p-section.memo-sec { flex: 1; min-height: 55px; }
-      .p-side { width: 26px; flex-shrink: 0; background: #ea6c20; color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.4; }
-      .p-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.8px; letter-spacing: -0.7px; }
-      .p-table th, .p-table td { border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; padding: 4.8px 5px; text-align: left; word-break: keep-all; overflow-wrap: break-word; line-height: 1.25; }
-      .p-table tr:last-child th, .p-table tr:last-child td { border-bottom: none; }
-      .p-table th:last-child, .p-table td:last-child { border-right: none; }
-      .p-table th { background: #fafafa; color: #475569; font-weight: 600; }
-      .req { color: #ea6c20; font-weight: 800; margin-right: 1px; }
-      .p-num { text-align: right !important; font-weight: 700; font-size: 11.8px; letter-spacing: -0.4px; }
-      .p-hi { background: #fff7ed !important; font-weight: 800; font-size: 12.5px; color: #c2410c; }
-      .p-memo { width: 100%; height: 100%; padding: 6px; }
-      .p-footer { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; }
+      .p-side { width: 26px; flex-shrink: 0; background: ${info.color}; color: #fff; font-weight: 800; font-size: 11.5px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.45; }
+      .clean-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.8px; letter-spacing: -0.5px; }
+      .clean-tbl th, .clean-tbl td { border-bottom: 1px solid #e2e8f0; padding: 5.5px 8px; text-align: left; word-break: keep-all; line-height: 1.3; }
+      .clean-tbl tr:last-child th, .clean-tbl tr:last-child td { border-bottom: none; }
+      .clean-tbl th { color: #475569; font-weight: 700; background: transparent; }
+      .req { color: ${info.color}; font-weight: 900; margin-right: 2px; }
+      .consult-grid { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .consult-col { padding: 4px 10px; }
+      .consult-col:first-child { border-right: 1px solid #e2e8f0; }
+      .sub-head { font-size: 11.5px; font-weight: 800; color: #1e293b; padding: 5px 4px; border-bottom: 1.5px solid #cbd5e1; margin-bottom: 2px; display: flex; justify-content: space-between; align-items: center; }
+      .sub-head span.bar { border-left: 3px solid ${info.color}; padding-left: 6px; }
+      .info-row { display: flex; justify-content: space-between; align-items: center; padding: 4.5px 4px; border-bottom: 1px solid #f1f5f9; font-size: 10.8px; }
+      .info-row:last-child { border-bottom: none; }
+      .info-row .k { color: #64748b; font-weight: 600; }
+      .info-row .v { font-weight: 700; color: #0f172a; text-align: right; }
+      .info-row .unit { color: #94a3b8; font-size: 10px; margin-left: 4px; font-weight: 400; }
+      .info-row.highlight { background: #f8fafc; border-radius: 4px; padding: 6px 6px; margin-top: 2px; }
+      .info-row.highlight .k { color: #0f172a; font-weight: 800; font-size: 11.5px; }
+      .info-row.highlight .v { color: ${info.color}; font-weight: 900; font-size: 13.5px; }
+      .p-memo { width: 100%; height: 100%; padding: 8px; }
+      .p-footer { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 9px 14px; font-size: 12px; font-weight: 700; background: #f8fafc; }
       .p-footer-row { display: flex; justify-content: space-between; align-items: center; }
-      /* 2페이지 스타일 */
       .wm-bg { position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%) rotate(-12deg); text-align: center; color: rgba(0,0,0,0.055); pointer-events: none; z-index: 0; white-space: nowrap; }
       .wm-bg .en { font-size: 54px; font-weight: 900; letter-spacing: 3px; }
       .wm-bg .ko { font-size: 46px; font-weight: 900; letter-spacing: 8px; margin-top: 6px; }
@@ -1136,7 +1137,6 @@
       .p2-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.5px; position: relative; z-index: 1; }
       .p2-tbl th, .p2-tbl td { border: 1px solid #475569; padding: 5.5px 8px; text-align: center; }
       .p2-tbl th { background: rgba(241,245,249,0.7); font-weight: 700; color: #1e293b; }
-      .p2-tbl td.left { text-align: left; font-weight: 600; }
       .p2-consent-title { text-align: center; font-size: 13.5px; font-weight: 900; margin: 10px 0 4px; position: relative; z-index: 1; }
       .p2-consent-intro { font-size: 9.8px; line-height: 1.38; margin-bottom: 6px; position: relative; z-index: 1; }
       .p2-bottom-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; align-items: start; position: relative; z-index: 1; }
@@ -1147,50 +1147,77 @@
       .p2-caution .ctitle { font-size: 13.5px; font-weight: 900; margin-bottom: 8px; }
       .p2-sign { text-align: center; font-size: 11px; margin-top: 8px; line-height: 1.7; position: relative; z-index: 1; }
     </style></head><body>
-    <!-- 1페이지: 통신사 사전 개통 신청서 -->
+    <!-- 1페이지: 고급 페이퍼 신청서 사전 양식 -->
     <div class="page-wrap">
       <div class="p-header">
-        <div><h1><span style="color:${info.color};margin-right:10px;">${info.logo}</span>${info.title}</h1>
-        <div class="p-notice">※ 본 양식은 매장 상담용 사전 접수 양식이며, 고객 정보가 기입된 본 문서는 개통 완료 후 즉시 파기됩니다.</div></div>
+        <div>
+          <h1><span style="color:${info.color};margin-right:10px;">${info.logo}</span>${info.title}</h1>
+          <div class="p-notice">※ 본 양식은 매장 상담용 사전 접수 양식이며, 고객 정보가 기입된 본 문서는 개통 완료 후 즉시 파기됩니다.</div>
+        </div>
         <div class="p-top-checks">
           <div><span class="lbl">업무구분</span> ${currentRegType === "신규가입" ? "☑" : "□"} 신규 &nbsp; ${currentRegType === "번호이동" ? "☑" : "□"} 번호이동 &nbsp; ${currentRegType === "기기변경" ? "☑" : "□"} 기기변경</div>
           <div><span class="lbl">고객구분</span> □ 성인 &nbsp; □ 미성년자</div>
           <div><span class="lbl">신청고객</span> □ 본인 &nbsp; □ 대리인 &nbsp; □ 법정대리인</div>
         </div>
       </div>
-      <div class="p-section"><div class="p-side">고<br>객<br>정<br>보</div><table class="p-table">
-        <colgroup><col style="width:18%"><col style="width:15%"><col style="width:19%"><col style="width:17%"><col style="width:15%"><col style="width:16%"></colgroup>
-        <tr><th><span class="req">*</span>고객명</th><td></td><th><span class="req">*</span>주민등록번호</th><td colspan="3"></td></tr>
-        <tr><th><span class="req">*</span>개통번호</th><td></td><th><span class="req">*</span>연락처</th><td></td><th><span class="req">*</span>이메일(선택)</th><td></td></tr>
-        <tr><th><span class="req">*</span>주소</th><td colspan="5"></td></tr>
-        <tr><th><span class="req">*</span>요금납부방법</th><td colspan="5">□ 계좌 &nbsp;&nbsp;&nbsp; □ 카드 &nbsp;&nbsp;&nbsp; □ 지로</td></tr>
-        <tr><th><span class="req">*</span>은행명(카드명)</th><td></td><th><span class="req">*</span>계좌번호(카드번호)</th><td></td><th><span class="req">*</span>유효기간</th><td style="text-align:right;">월 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 년 &nbsp;</td></tr>
-        <tr><th><span class="req">*</span>예금주(카드주)</th><td></td><th><span class="req">*</span>생년월일</th><td></td><th><span class="req">*</span>관계</th><td></td></tr>
-        <tr><th><span class="req">*</span>청구서수령방법</th><td colspan="5">□ 문자(MMS) &nbsp;&nbsp;&nbsp; □ 이메일 &nbsp;&nbsp;&nbsp; □ 우편</td></tr>
-        <tr><th><span class="req">*</span>이전통신사</th><td colspan="5">□ SKT &nbsp;&nbsp;&nbsp; □ KT &nbsp;&nbsp;&nbsp; □ LGU+ &nbsp;&nbsp; □ MVNO ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</td></tr>
-        <tr><th rowspan="2"><span class="req">*</span>미성년자인 경우<br>&nbsp;&nbsp;법정 대리인</th><th><span class="req">*</span>성명</th><td></td><th><span class="req">*</span>생년월일</th><td colspan="2"></td></tr>
-        <tr><th><span class="req">*</span>연락처</th><td></td><th><span class="req">*</span>관계</th><td colspan="2"></td></tr>
-      </table></div>
-      <div class="p-section"><div class="p-side">상<br>담<br>정<br>보</div><table class="p-table">
-        <colgroup><col style="width:20%"><col style="width:30%"><col style="width:20%"><col style="width:30%"></colgroup>
-        <tr><th colspan="2" style="background:#f1f5f9;color:#1e293b;">| 단말기 정보 (${discType})</th><th class="p-hi">| 월 납부요금</th><td class="p-num p-hi">${monthlyTotal}</td></tr>
-        <tr><th>단말기 모델명</th><td style="font-weight:700;">${devName}</td><th>요금제명</th><td style="font-weight:700;">${planName}</td></tr>
-        <tr><th>일련번호</th><td></td><th>기본료(월정액)</th><td class="p-num">${planBase}</td></tr>
-        <tr><th>출고가</th><td class="p-num">${devPrice}</td><th>약정/할부개월</th><td class="p-num">${instMonths}</td></tr>
-        <tr><th>공시지원금</th><td class="p-num">${pubSub}</td><th>선택약정(25%)</th><td class="p-num">${conDisc}</td></tr>
-        <tr><th>복지할인</th><td class="p-num">${welfareDisc}</td><th>결합할인</th><td class="p-num">${bundleDisc}</td></tr>
-        <tr><th>매장할인/선납</th><td class="p-num">${etcSub}</td><th>제휴카드 할인</th><td class="p-num">${cardDisc}</td></tr>
-        <tr><th class="p-hi">할부원금</th><td class="p-num p-hi">${principal}</td><th>월 단말기 할부금</th><td class="p-num">${devMonthly}</td></tr>
-      </table></div>
-      <div class="p-section"><div class="p-side">부<br>가<br>정<br>보</div><table class="p-table">
-        <colgroup><col style="width:17%"><col style="width:33%"><col style="width:19%"><col style="width:31%"></colgroup>
-        <tr><th>보험</th><td>${insText}</td><th>중고보상 프로그램</th><td></td></tr>
-        <tr><th>부가서비스</th><td colspan="3">${vasText}</td></tr>
-        <tr><th>유심</th><td>□ 즉납 &nbsp; □ 대납 &nbsp; □ 후납 &nbsp; □ 재사용</td><th>유심 일련번호</th><td></td></tr>
-      </table></div>
+
+      <div class="p-section">
+        <div class="p-side">고<br>객<br>정<br>보</div>
+        <table class="clean-tbl">
+          <colgroup><col style="width:17%"><col style="width:18%"><col style="width:18%"><col style="width:17%"><col style="width:15%"><col style="width:15%"></colgroup>
+          <tr><th><span class="req">*</span>고객명</th><td></td><th><span class="req">*</span>주민등록번호</th><td colspan="3"></td></tr>
+          <tr><th><span class="req">*</span>개통번호</th><td></td><th><span class="req">*</span>연락처</th><td></td><th><span class="req">*</span>이메일(선택)</th><td></td></tr>
+          <tr><th><span class="req">*</span>주소</th><td colspan="5"></td></tr>
+          <tr><th><span class="req">*</span>요금납부방법</th><td colspan="5">□ 계좌 &nbsp;&nbsp;&nbsp;&nbsp; □ 카드 &nbsp;&nbsp;&nbsp;&nbsp; □ 지로</td></tr>
+          <tr><th><span class="req">*</span>은행명(카드명)</th><td></td><th><span class="req">*</span>계좌번호(카드번호)</th><td></td><th><span class="req">*</span>유효기간</th><td style="text-align:right; color:#64748b;">월 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 년</td></tr>
+          <tr><th><span class="req">*</span>예금주(카드주)</th><td></td><th><span class="req">*</span>생년월일</th><td></td><th><span class="req">*</span>관계</th><td></td></tr>
+          <tr><th><span class="req">*</span>청구서수령방법</th><td colspan="5">□ 문자(MMS) &nbsp;&nbsp;&nbsp;&nbsp; □ 이메일 &nbsp;&nbsp;&nbsp;&nbsp; □ 우편</td></tr>
+          <tr><th><span class="req">*</span>이전통신사</th><td colspan="5">□ SKT &nbsp;&nbsp;&nbsp;&nbsp; □ KT &nbsp;&nbsp;&nbsp;&nbsp; □ LGU+ &nbsp;&nbsp;&nbsp;&nbsp; □ MVNO ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</td></tr>
+          <tr><th rowspan="2"><span class="req">*</span>미성년자인 경우<br>&nbsp;&nbsp;법정 대리인</th><th><span class="req">*</span>성명</th><td></td><th><span class="req">*</span>생년월일</th><td colspan="2"></td></tr>
+          <tr><th><span class="req">*</span>연락처</th><td></td><th><span class="req">*</span>관계</th><td colspan="2"></td></tr>
+        </table>
+      </div>
+
+      <div class="p-section">
+        <div class="p-side">상<br>담<br>정<br>보</div>
+        <div class="consult-grid">
+          <div class="consult-col">
+            <div class="sub-head"><span class="bar">단말기 정보 (${discType})</span></div>
+            <div class="info-row"><span class="k">단말기 모델명</span><span class="v">${devName}</span></div>
+            <div class="info-row"><span class="k">일련번호</span><span class="v"></span></div>
+            <div class="info-row"><span class="k">출고가</span><span class="v">${devPrice}<span class="unit">원</span></span></div>
+            <div class="info-row"><span class="k">공시지원금</span><span class="v">${pubSub}<span class="unit">원</span></span></div>
+            <div class="info-row"><span class="k">매장할인/선납</span><span class="v">${etcSub}<span class="unit">원</span></span></div>
+            <div class="info-row"><span class="k">약정/할부개월</span><span class="v">${instMonths}</span></div>
+            <div class="info-row highlight"><span class="k">할부원금</span><span class="v">${principal}<span class="unit" style="color:#64748b;">원</span></span></div>
+          </div>
+          <div class="consult-col">
+            <div class="sub-head"><span class="bar">요금 정보</span><span style="font-size:11px; color:#64748b;">월 납부요금 <strong style="color:${info.color}; font-size:14px; margin-left:4px;">${monthlyTotal}</strong>원</span></div>
+            <div class="info-row"><span class="k">요금제명</span><span class="v">${planName}</span></div>
+            <div class="info-row"><span class="k">기본료(월정액)</span><span class="v">${planBase}<span class="unit">원</span></span></div>
+            <div class="info-row"><span class="k">선택약정(25%)</span><span class="v">${conDisc}<span class="unit">원</span></span></div>
+            <div class="info-row"><span class="k">복지할인</span><span class="v">${welfareDisc}<span class="unit">원</span></span></div>
+            <div class="info-row"><span class="k">결합할인 (${fbText})</span><span class="v">${bundleDisc}<span class="unit">원</span></span></div>
+            <div class="info-row"><span class="k">제휴카드 할인</span><span class="v">${cardDisc}<span class="unit">원</span></span></div>
+            <div class="info-row highlight"><span class="k">월 단말기 할부금</span><span class="v">${devMonthly}<span class="unit" style="color:#64748b;">원</span></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-side">부<br>가<br>정<br>보</div>
+        <table class="clean-tbl">
+          <colgroup><col style="width:15%"><col style="width:35%"><col style="width:18%"><col style="width:32%"></colgroup>
+          <tr><th>보험</th><td>${insText}</td><th>중고보상 프로그램</th><td></td></tr>
+          <tr><th>부가서비스</th><td colspan="3">${vasText}</td></tr>
+          <tr><th>유심</th><td>□ 즉납 &nbsp;&nbsp; □ 대납 &nbsp;&nbsp; □ 후납 &nbsp;&nbsp; □ 재사용</td><th>유심 일련번호</th><td></td></tr>
+        </table>
+      </div>
+
       <div class="p-section memo-sec"><div class="p-side">메<br>모</div><div class="p-memo"></div></div>
+
       <div class="p-footer">
-        <div class="p-footer-row" style="margin-bottom:8px;">
+        <div class="p-footer-row" style="margin-bottom:6px;">
           <span>판매점 &nbsp;&nbsp;&nbsp;&nbsp; ${storeName}</span>
           <span>판매자 &nbsp;&nbsp;&nbsp;&nbsp; ${staffName}</span>
           <span>고객명 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (서명)</span>
