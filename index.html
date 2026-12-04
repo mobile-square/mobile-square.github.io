@@ -32,7 +32,7 @@
   .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   select, input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; }
-  input[type="number"] { text-align: right; font-weight: 600; }
+  input[type="number"], input.money-input { text-align: right; font-weight: 600; }
   .installment-group { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .reg-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .inst-btn, .reg-btn { padding: 8px 4px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -100,7 +100,7 @@
         </div>
         <div class="form-group">
           <label>출고가 (원)</label>
-          <input type="number" id="device-price" value="0" oninput="calculate()">
+          <input type="text" inputmode="numeric" class="money-input" id="device-price" value="0" oninput="onMoneyInput(this, calculate)">
         </div>
       </div>
       <div class="form-row">
@@ -110,7 +110,7 @@
         </div>
         <div class="form-group">
           <label>월 기본료 (원)</label>
-          <input type="number" id="plan-price" value="0" oninput="calcFamilyBundleDiscount()">
+         <input type="text" inputmode="numeric" class="money-input" id="plan-price" value="0" oninput="onMoneyInput(this, calcFamilyBundleDiscount)">
         </div>
       </div>
       <div class="form-group">
@@ -138,7 +138,7 @@
       <div class="form-row">
         <div class="form-group">
           <label>공시지원금 (원)</label>
-          <input type="number" id="public-subsidy" value="0" oninput="calculate()">
+          <input type="text" inputmode="numeric" class="money-input" id="public-subsidy" value="0" oninput="onMoneyInput(this, calculate)">
         </div>
         <div class="form-group">
           <label>복지할인 대상 선택</label>
@@ -156,7 +156,7 @@
       <div class="form-row">
         <div class="form-group">
           <label>매장 추가할인/선할인 (원)</label>
-          <input type="number" id="store-discount" value="0" oninput="calculate()">
+         <input type="text" inputmode="numeric" class="money-input" id="store-discount" value="0" oninput="onMoneyInput(this, calculate)">
         </div>
         <div class="form-group">
           <label>가족결합할인 선택</label>
@@ -170,11 +170,11 @@
       <div class="form-row">
         <div class="form-group">
           <label>월 결합할인 (원)</label>
-          <input type="number" id="bundle-discount" value="0" oninput="calculate()">
+         <input type="text" inputmode="numeric" class="money-input" id="bundle-discount" value="0" oninput="onMoneyInput(this, calculate)">
         </div>
         <div class="form-group">
           <label>월 제휴카드 할인 (원)</label>
-          <input type="number" id="card-discount" value="0" oninput="calculate()">
+         <input type="text" inputmode="numeric" class="money-input" id="card-discount" value="0" oninput="onMoneyInput(this, calculate)">
         </div>
       </div>
       <div class="card-title" style="margin-top:24px; display:flex; justify-content:space-between; align-items:center;">
@@ -195,7 +195,7 @@
         </div>
         <div class="form-group">
           <label>월 보험료 (원)</label>
-          <input type="number" id="insurance-price" value="0" oninput="calculate()">
+         <input type="text" inputmode="numeric" class="money-input" id="insurance-price" value="0" oninput="onMoneyInput(this, calculate)">
         </div>
       </div>
     </div>
@@ -264,7 +264,7 @@
         <div style="padding:14px;">
           <div style="display:grid; grid-template-columns: 1.5fr 1fr auto; gap:8px; align-items:center; margin-bottom:10px;">
             <select id="change-plan-select" onchange="onChangePlanSelect()" style="padding:8px 10px; font-size:13.5px;"></select>
-            <input type="number" id="change-plan-price" value="0" placeholder="변경 기본료" oninput="calcPlanChange()" style="padding:8px 10px; font-size:13.5px;">
+            <input type="text" inputmode="numeric" class="money-input" id="change-plan-price" value="0" placeholder="변경 기본료" oninput="onMoneyInput(this, calcPlanChange)" style="padding:8px 10px; font-size:13.5px;">
             <button type="button" onclick="resetPlanChange()" style="padding:8px 10px; background:#ef4444; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer; font-size:12px;">R</button>
           </div>
           <div style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
@@ -301,6 +301,24 @@
         </div>
       </div>   
 <script>
+    function getMoney(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    return Number(String(el.value).replace(/[^0-9]/g, "")) || 0;
+  }
+
+  function setMoney(id, val) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const num = Number(String(val).replace(/[^0-9]/g, "")) || 0;
+    el.value = num.toLocaleString("ko-KR");
+  }
+
+  function onMoneyInput(el, callback) {
+    const num = Number(String(el.value).replace(/[^0-9]/g, "")) || 0;
+    el.value = num.toLocaleString("ko-KR");
+    if (callback) callback();
+  }
   const STAFF_ACCOUNTS = {
     "admin":  { pw: "1234", name: "관리자", store: "휴대폰광장 본점", phone: "063-452-4288" },
     "1234": { pw: "1234", name: "김현곤", store: "휴대폰광장 미장점", phone: "063-452-4288" },
@@ -1299,6 +1317,35 @@
     <script>window.onload = function() { window.print(); };<\/script></body></html>`);
     win.document.close();
   }
+    // 모든 숫자 입력 칸에 천 단위 쉼표(,) 자동 적용
+  (function enableCommaInputs() {
+    const ids = ["device-price", "plan-price", "public-subsidy", "store-discount", "bundle-discount", "card-discount", "insurance-price", "change-plan-price"];
+    const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.type = "text";
+      el.inputMode = "numeric";
+      el.style.textAlign = "right";
+      el.style.fontWeight = "600";
+
+      Object.defineProperty(el, "value", {
+        get() { return desc.get.call(this).replace(/,/g, ""); },
+        set(v) {
+          const num = Number(String(v).replace(/[^0-9]/g, "")) || 0;
+          desc.set.call(this, num.toLocaleString("ko-KR"));
+        }
+      });
+
+      el.addEventListener("input", () => {
+        const num = Number(desc.get.call(el).replace(/[^0-9]/g, "")) || 0;
+        desc.set.call(el, num.toLocaleString("ko-KR"));
+      });
+
+      el.value = desc.get.call(el);
+    });
+  })();
 </script>
 </body>
 </html>
