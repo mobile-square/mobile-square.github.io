@@ -14,10 +14,10 @@
   .login-box p { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
   .login-box input { width: 100%; padding: 11px 13px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
   .login-box button { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
-  #app { display: none; max-width: 1280px; margin: 0 auto; padding: 18px; }
+  #app { display: none; max-width: 1380px; margin: 0 auto; padding: 16px; }
   header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--card); padding: 14px 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 16px; }
   header h1 { margin: 0; font-size: 19px; color: var(--primary); }
-  .btn { padding: 7px 12px; border: none; border-radius: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .btn { padding: 6px 10px; border: none; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-dark { background: var(--dark); color: #fff; }
   .btn-blue { background: #2563eb; color: #fff; }
@@ -29,16 +29,16 @@
   .stat-card { background: var(--card); padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
   .stat-card .lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; }
   .stat-card .val { font-size: 21px; font-weight: 800; margin-top: 6px; }
-  .card { background: var(--card); padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 16px; }
+  .card { background: var(--card); padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 16px; }
   .card-title { font-size: 16px; font-weight: 800; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   @media (max-width: 800px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
   .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #475569; }
   .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13.5px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 10px; text-align: center; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 9px 6px; text-align: center; white-space: nowrap; }
   th { background: #f8fafc; color: #475569; font-weight: 700; }
-  .badge { padding: 3px 8px; border-radius: 12px; font-size: 11.5px; font-weight: 700; }
+  .badge { padding: 3px 7px; border-radius: 12px; font-size: 11px; font-weight: 700; }
   .st-hold { background: #dbeafe; color: #1d4ed8; }
   .st-sold { background: #dcfce7; color: #15803d; }
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); justify-content: center; align-items: center; z-index: 999; padding: 16px; }
@@ -128,7 +128,7 @@
           <option value="휴대폰광장 4호점">휴대폰광장 4호점</option>
           <option value="휴대폰광장 5호점">휴대폰광장 5호점</option>
         </select>
-        <input type="text" id="flt-search" oninput="renderTable()" placeholder="모델명/IMEI 검색" style="padding:6px 10px; border-radius:6px; border:1px solid var(--border); font-size:12.5px; width:160px;">
+        <input type="text" id="flt-search" oninput="renderTable()" placeholder="보유·판매 통합검색" style="padding:6px 10px; border-radius:6px; border:1px solid var(--border); font-size:12.5px; width:170px;">
       </div>
     </div>
     <div style="overflow-x:auto;">
@@ -136,7 +136,7 @@
         <thead>
           <tr>
             <th>상태</th><th>입고일</th><th>보유지점</th><th>모델명</th><th>용량/색상</th><th>일련번호</th><th>등급</th>
-            <th class="admin-col">매입가</th><th>판매(예정)가</th><th class="admin-col">순마진</th><th>비고</th><th>이력</th><th>관리</th>
+            <th class="admin-col">매입가</th><th>판매(예정)가</th><th>비고</th><th>이력</th><th>관리</th>
           </tr>
         </thead>
         <tbody id="inv-tbody"></tbody>
@@ -181,6 +181,17 @@
     <div style="display:flex; gap:8px; margin-top:16px;">
       <button class="btn btn-green" style="flex:1; padding:10px;" onclick="confirmSell()">판매 완료 처리</button>
       <button class="btn btn-gray" style="padding:10px 16px;" onclick="closeModals()">취소</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-history" class="modal-bg">
+  <div class="modal" style="max-width:440px;">
+    <h3 style="margin:0 0 10px; font-size:17px;">📜 단말기 이동·판매 상세 이력</h3>
+    <div id="hist-title" style="font-size:13.5px; font-weight:700; color:#1e293b; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;"></div>
+    <div id="hist-list" style="font-size:13px; color:#334155; line-height:1.7; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"></div>
+    <div style="margin-top:14px; text-align:right;">
+      <button class="btn btn-dark" style="padding:8px 18px;" onclick="closeModals()">닫기</button>
     </div>
   </div>
 </div>
@@ -277,18 +288,16 @@
 
   function switchRoom(room) {
     currentRoom = room;
+    document.getElementById("flt-search").value = "";
     const btnHold = document.getElementById("tab-hold");
     const btnSold = document.getElementById("tab-sold");
-    const titleEl = document.getElementById("room-title");
 
     if (room === "HOLD") {
       btnHold.className = "btn btn-blue";
       btnSold.className = "btn btn-gray";
-      titleEl.textContent = "📦 현재 보유 중인 재고 목록";
     } else {
       btnHold.className = "btn btn-gray";
       btnSold.className = "btn btn-green";
-      titleEl.textContent = "✅ 판매 완료된 단말기 내역";
     }
     renderTable();
   }
@@ -302,10 +311,20 @@
     document.getElementById("cnt-hold-tab").textContent = holdCount;
     document.getElementById("cnt-sold-tab").textContent = soldCount;
 
+    const titleEl = document.getElementById("room-title");
+    if (fSearch) {
+      titleEl.textContent = "🔍 통합 검색 결과 (보유 + 판매 전체)";
+    } else {
+      titleEl.textContent = currentRoom === "HOLD" ? "📦 현재 보유 중인 재고 목록" : "✅ 판매 완료된 단말기 내역";
+    }
+
     const filtered = inventory.filter(item => {
-      if (item.status !== currentRoom) return false;
+      if (!fSearch && item.status !== currentRoom) return false;
       if (fStore !== "ALL" && item.store !== fStore) return false;
-      if (fSearch && !item.model.toLowerCase().includes(fSearch) && !item.imei.toLowerCase().includes(fSearch)) return false;
+      if (fSearch) {
+        const hay = `${item.model} ${item.imei} ${item.spec} ${item.memo}`.toLowerCase();
+        if (!hay.includes(fSearch)) return false;
+      }
       return true;
     });
 
@@ -313,12 +332,10 @@
     tbody.innerHTML = filtered.map(item => {
       const isHold = item.status === "HOLD";
       const displayPrice = isHold ? item.targetPrice : item.soldPrice;
-      const margin = isHold ? (item.targetPrice - item.buyPrice) : (item.soldPrice - item.buyPrice);
 
       const rawMemo = item.memo || "";
       const splitIdx = rawMemo.indexOf("[등록:");
       const pureNote = splitIdx > -1 ? rawMemo.slice(0, splitIdx).trim() : rawMemo;
-      const historyLog = splitIdx > -1 ? rawMemo.slice(splitIdx).trim() : "-";
 
       return `<tr>
         <td><span class="badge ${isHold ? "st-hold" : "st-sold"}">${isHold ? "보유중" : "판매완료"}</span></td>
@@ -330,10 +347,9 @@
         <td>${item.grade}</td>
         ${isAdmin ? `<td>${fmt(item.buyPrice)}</td>` : ""}
         <td style="font-weight:700; color:#2563eb;">${fmt(displayPrice)}</td>
-        ${isAdmin ? `<td style="font-weight:700; color:${margin >= 0 ? "#10b981" : "#ef4444"};">${fmt(margin)}</td>` : ""}
-        <td style="font-size:12.5px; color:#1e293b; text-align:left;">${pureNote || "-"}</td>
-        <td style="font-size:12px; color:#64748b; text-align:left; white-space:normal; min-width:220px; max-width:340px; line-height:1.45;">${historyLog}</td>
-        <td>
+        <td style="font-size:12px; color:#1e293b; text-align:left; white-space:nowrap;">${pureNote || "-"}</td>
+        <td><button class="btn btn-gray" onclick="openHistory(${item.id})">📜 이력</button></td>
+        <td style="white-space:nowrap;">
           ${isHold ? `<button class="btn btn-blue" onclick="openTransfer(${item.id})">이관</button> <button class="btn btn-green" onclick="openSell(${item.id})">판매</button>` : ""}
           ${isAdmin ? `<button class="btn btn-red" onclick="deleteItem(${item.id})">삭제</button>` : ""}
         </td>
@@ -342,9 +358,24 @@
 
     if (isAdmin) updateAdminStats();
   }
+  function openHistory(id) {
+    const item = inventory.find(x => x.id === id);
+    if (!item) return;
+    document.getElementById("hist-title").textContent = `${item.model} (${item.spec || "-"} / 일련번호: ${item.imei || "없음"})`;
+
+    const rawMemo = item.memo || "";
+    const splitIdx = rawMemo.indexOf("[등록:");
+    const logPart = splitIdx > -1 ? rawMemo.slice(splitIdx).trim() : "기록된 상세 이력이 없습니다.";
+    const steps = logPart.split("→").map((s, idx) => `<div><strong>${idx + 1}.</strong> ${s.trim()}</div>`).join("");
+
+    document.getElementById("hist-list").innerHTML = steps;
+    document.getElementById("modal-history").style.display = "flex";
+  }
+
   function closeModals() {
     document.getElementById("modal-transfer").style.display = "none";
     document.getElementById("modal-sell").style.display = "none";
+    document.getElementById("modal-history").style.display = "none";
     activeItemId = null;
   }
 
