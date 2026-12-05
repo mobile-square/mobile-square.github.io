@@ -36,7 +36,7 @@
   .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #475569; }
   .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13.5px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 6px; text-align: center; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 10px; text-align: center; white-space: nowrap; }
   th { background: #f8fafc; color: #475569; font-weight: 700; }
   .badge { padding: 3px 8px; border-radius: 12px; font-size: 11.5px; font-weight: 700; }
   .st-hold { background: #dbeafe; color: #1d4ed8; }
@@ -136,10 +136,10 @@
     </div>
     <div style="overflow-x:auto;">
       <table>
-        <thead>
+               <thead>
           <tr>
             <th>상태</th><th>입고일</th><th>보유지점</th><th>모델명</th><th>용량/색상</th><th>일련번호</th><th>등급</th>
-            <th class="admin-col">매입가</th><th>판매(예정)가</th><th class="admin-col">순마진</th><th>비고/이력</th><th>관리</th>
+            <th class="admin-col">매입가</th><th>판매(예정)가</th><th class="admin-col">순마진</th><th>비고</th><th>이력</th><th>관리</th>
           </tr>
         </thead>
         <tbody id="inv-tbody"></tbody>
@@ -339,11 +339,16 @@
       return true;
     });
 
-    const tbody = document.getElementById("inv-tbody");
+        const tbody = document.getElementById("inv-tbody");
     tbody.innerHTML = filtered.map(item => {
       const isHold = item.status === "HOLD";
       const displayPrice = isHold ? item.targetPrice : item.soldPrice;
       const margin = isHold ? (item.targetPrice - item.buyPrice) : (item.soldPrice - item.buyPrice);
+
+      const rawMemo = item.memo || "";
+      const splitIdx = rawMemo.indexOf("[등록:");
+      const pureNote = splitIdx > -1 ? rawMemo.slice(0, splitIdx).trim() : rawMemo;
+      const historyLog = splitIdx > -1 ? rawMemo.slice(splitIdx).trim() : "-";
 
       return `<tr>
         <td><span class="badge ${isHold ? "st-hold" : "st-sold"}">${isHold ? "보유중" : "판매완료"}</span></td>
@@ -356,8 +361,9 @@
         ${isAdmin ? `<td>${fmt(item.buyPrice)}</td>` : ""}
         <td style="font-weight:700; color:#2563eb;">${fmt(displayPrice)}</td>
         ${isAdmin ? `<td style="font-weight:700; color:${margin >= 0 ? "#10b981" : "#ef4444"};">${fmt(margin)}</td>` : ""}
-        <td style="font-size:12px; color:#475569;">${item.memo}</td>
-        <td style="white-space:nowrap;">
+        <td style="font-size:12.5px; color:#1e293b; text-align:left;">${pureNote || "-"}</td>
+        <td style="font-size:12px; color:#64748b; text-align:left; white-space:normal; min-width:220px; max-width:340px; line-height:1.45;">${historyLog}</td>
+        <td>
           ${isHold ? `<button class="btn btn-blue" onclick="openTransfer(${item.id})">이관</button> <button class="btn btn-green" onclick="openSell(${item.id})">판매</button>` : ""}
           ${isAdmin ? `<button class="btn btn-red" onclick="deleteItem(${item.id})">삭제</button>` : ""}
         </td>
