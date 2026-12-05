@@ -26,7 +26,7 @@
   .btn-gray { background: #e2e8f0; color: #334155; }
   .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
   @media (max-width: 800px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
-  .stat-card { background: var(--card); padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+  .stat-card { background: var(--card); padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); cursor: pointer; }
   .stat-card .lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; }
   .stat-card .val { font-size: 21px; font-weight: 800; margin-top: 6px; }
   .card { background: var(--card); padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 16px; }
@@ -61,28 +61,29 @@
 <div id="app">
   <header>
     <h1>📱 광장중고폰 재고·매입·판매 관리</h1>
-    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
       <span id="user-badge" style="font-size:13px; font-weight:700; color:#475569; margin-right:4px;"></span>
+      <button id="btn-excel" class="btn btn-green" style="display:none;" onclick="exportCSV()">📊 엑셀 다운로드</button>
       <button id="btn-backup" class="btn btn-dark" style="display:none;" onclick="exportBackup()">💾 백업 저장</button>
       <button id="btn-restore" class="btn btn-blue" style="display:none;" onclick="document.getElementById('restore-file').click()">📂 백업 불러오기</button>
       <input type="file" id="restore-file" accept=".json" style="display:none;" onchange="importBackup(event)">
       <button class="btn btn-gray" onclick="logout()">로그아웃</button>
     </div>
   </header>
-    <div id="admin-stats" class="stats-grid" style="display:none;">
-    <div class="stat-card" style="cursor:pointer;" onclick="document.getElementById('flt-store').value='ALL'; renderTable();">
+  <div id="admin-stats" class="stats-grid" style="display:none;">
+    <div class="stat-card" onclick="document.getElementById('flt-store').value='ALL'; renderTable();">
       <div class="lbl">휴대폰광장 전체보유재고</div>
       <div class="val" id="st-all-cnt" style="color:#ea6c20;">0대</div>
     </div>
-    <div class="stat-card" style="cursor:pointer;" onclick="document.getElementById('flt-store').value='휴대폰광장 미장점'; renderTable();">
+    <div class="stat-card" onclick="document.getElementById('flt-store').value='휴대폰광장 미장점'; renderTable();">
       <div class="lbl">미장점 보유재고</div>
       <div class="val" id="st-mijang-cnt" style="color:#2563eb;">0대</div>
     </div>
-    <div class="stat-card" style="cursor:pointer;" onclick="document.getElementById('flt-store').value='휴대폰광장 미룡점'; renderTable();">
+    <div class="stat-card" onclick="document.getElementById('flt-store').value='휴대폰광장 미룡점'; renderTable();">
       <div class="lbl">미룡점 보유재고</div>
       <div class="val" id="st-miryong-cnt" style="color:#10b981;">0대</div>
     </div>
-    <div class="stat-card" style="cursor:pointer;" onclick="document.getElementById('flt-store').value='휴대폰광장 나운점'; renderTable();">
+    <div class="stat-card" onclick="document.getElementById('flt-store').value='휴대폰광장 나운점'; renderTable();">
       <div class="lbl">나운점 보유재고</div>
       <div class="val" id="st-naun-cnt" style="color:#7c3aed;">0대</div>
     </div>
@@ -246,7 +247,9 @@
     const isAdmin = currentUser.role === "admin";
     document.getElementById("user-badge").textContent = `${currentUser.store} / ${currentUser.name} (${isAdmin ? "전체권한" : "등록·이관·판매"})`;
     document.getElementById("in-store").value = currentUser.store;
-    document.getElementById("admin-stats").style.display = "grid";
+
+    document.getElementById("admin-stats").style.display = isAdmin ? "grid" : "none";
+    document.getElementById("btn-excel").style.display = isAdmin ? "inline-block" : "none";
     document.getElementById("btn-backup").style.display = isAdmin ? "inline-block" : "none";
     document.getElementById("btn-restore").style.display = isAdmin ? "inline-block" : "none";
     document.querySelectorAll(".admin-col").forEach(el => el.style.display = isAdmin ? "" : "none");
@@ -440,7 +443,7 @@
       saveData();
     }
   }
-   function updateAdminStats() {
+  function updateAdminStats() {
     let allCnt = 0, mijangCnt = 0, miryongCnt = 0, naunCnt = 0;
     inventory.forEach(item => {
       if (item.status === "HOLD") {
@@ -455,11 +458,22 @@
     document.getElementById("st-miryong-cnt").textContent = miryongCnt + "대";
     document.getElementById("st-naun-cnt").textContent = naunCnt + "대";
   }
-    });
-    document.getElementById("st-hold-cnt").textContent = holdCnt + "대";
-    document.getElementById("st-hold-cost").textContent = fmt(holdCost);
-    document.getElementById("st-sold-rev").textContent = fmt(soldRev);
-    document.getElementById("st-sold-margin").textContent = fmt(soldMargin);
+
+  function exportCSV() {
+    const headers = ["상태", "입고일", "보유지점", "모델명", "용량/색상", "일련번호", "등급", "매입가", "판매예정가", "실제판매가", "비고/이력"];
+    const rows = inventory.map(i => [
+      i.status === "HOLD" ? "보유중" : "판매완료",
+      i.date, i.store, i.model, i.spec, i.imei, i.grade,
+      i.buyPrice, i.targetPrice, i.soldPrice,
+      `"${(i.memo || "").replace(/"/g, '""')}"`
+    ].join(","));
+
+    const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `광장중고폰_장부_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
   }
 
   function exportBackup() {
