@@ -208,6 +208,21 @@
   </div>
 </div>
 
+<div id="modal-note" class="modal-bg">
+  <div class="modal" style="max-width:440px;">
+    <h3 style="margin:0 0 10px; font-size:17px;">💬 비고 내역 및 추가</h3>
+    <div id="note-title" style="font-size:13.5px; font-weight:700; color:#1e293b; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;"></div>
+    <div id="note-list" style="font-size:13px; color:#334155; line-height:1.8; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; max-height:200px; overflow-y:auto;"></div>
+    <div style="display:flex; gap:6px; margin-top:12px;">
+      <input type="text" id="note-new-input" placeholder="추가할 비고 입력" onkeyup="if(event.key==='Enter')addNoteLog()" style="flex:1; padding:8px 10px; border:1px solid var(--border); border-radius:7px; font-size:13.5px;">
+      <button type="button" class="btn btn-primary" style="padding:8px 14px;" onclick="addNoteLog()">추가</button>
+    </div>
+    <div style="margin-top:12px; text-align:right;">
+      <button type="button" class="btn btn-dark" style="padding:8px 18px;" onclick="closeModals()">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div id="modal-edit" class="modal-bg">
   <div class="modal" style="max-width:440px;">
     <h3 style="margin:0 0 12px; font-size:17px;">🛠️ 단말기 전체 정보 수정 (관리자)</h3>
@@ -237,7 +252,7 @@
       <div class="form-group"><label>일련번호 / IMEI</label><input type="text" id="ed-imei"></div>
       <div class="form-group"><label>매입가 (원)</label><input type="number" id="ed-buy" style="text-align:right; font-weight:700;"></div>
       <div class="form-group"><label>판매(예정)가 (원)</label><input type="number" id="ed-price" style="text-align:right; font-weight:700;"></div>
-      <div class="form-group"><label>비고</label><input type="text" id="ed-note"></div>
+      <div class="form-group"><label>최신 비고</label><input type="text" id="ed-note"></div>
     </div>
     <div style="display:flex; gap:8px; margin-top:16px;">
       <button type="button" class="btn btn-primary" style="flex:1; padding:10px;" onclick="confirmEdit()">수정 저장</button>
@@ -307,28 +322,22 @@
 
   function fmt(n) { return (Number(n) || 0).toLocaleString("ko-KR") + "원"; }
 
-  function getNowDateTime() {
+  function getTodayStr() {
     const now = new Date();
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, "0");
     const d = String(now.getDate()).padStart(2, "0");
-    const hh = String(now.getHours()).padStart(2, "0");
-    const mm = String(now.getMinutes()).padStart(2, "0");
-    return `${y}-${m}-${d} ${hh}:${mm}`;
-  }
-
-  function shortStore(name) {
-    return (name || "").replace("휴대폰광장 ", "");
+    return `${y}-${m}-${d}`;
   }
 
   function registerPhone() {
     const model = document.getElementById("in-model").value.trim();
     if (!model) { alert("모델명을 입력해 주세요."); return; }
 
-    const dt = getNowDateTime();
-    const dateStr = dt.slice(0, 10);
+    const dateStr = getTodayStr();
     const storeName = document.getElementById("in-store").value;
     const pureNote = document.getElementById("in-memo").value.trim();
+    const noteEntry = pureNote ? `${pureNote}(${currentUser.name}) ${dateStr}` : "";
 
     inventory.unshift({
       id: Date.now(),
@@ -343,7 +352,8 @@
       targetPrice: Number(document.getElementById("in-target").value) || 0,
       soldPrice: 0,
       note: pureNote,
-      logs: [`${shortStore(storeName)} 입고등록(${currentUser.name}) ${dt}`]
+      noteLogs: noteEntry ? [noteEntry] : [],
+      logs: [`등록 : ${storeName}(${currentUser.name}) ${dateStr}`]
     });
 
     ["in-model", "in-spec", "in-imei", "in-memo"].forEach(id => document.getElementById(id).value = "");
@@ -369,27 +379,14 @@
     renderTable();
   }
   function parseItemData(item) {
-    if (Array.isArray(item.logs)) {
-      const cleanLogs = item.logs.filter(s => s && !s.includes("전체수정") && !s.includes("비고수정"));
-      return { pureNote: item.note || "", logs: cleanLogs };
-    }
-    const raw = item.memo || "";
-    const splitIdx = raw.indexOf("[등록:");
-    const pureNote = splitIdx > -1 ? raw.slice(0, splitIdx).trim() : raw;
-    const oldLog = splitIdx > -1 ? raw.slice(splitIdx).trim() : "";
-    const logs = oldLog
-      ? oldLog
-          .split("→")
-          .map(s => s.replace(/^\[|\]$/g, "").trim())
-          .filter(s => s && !s.includes("전체수정") && !s.includes("비고수정"))
-          .map(s => {
-            if (s.startsWith("등록:")) return `${shortStore(item.store)} 입고등록(${s.replace("등록:", "")})`;
-            if (s.startsWith("이관:")) return s.replace("이관:", "").replace("→", " => ") + " 이관처리";
-            if (s.startsWith("판매:")) return `판매완료(${s.replace("판매:", "")})`;
-            return s;
-          })
+    const cleanLogs = Array.isArray(item.logs)
+      ? item.logs.filter(s => s && !s.includes("전체수정") && !s.includes("비고수정"))
       : [];
-    return { pureNote, logs };
+    const noteLogs = Array.isArray(item.noteLogs)
+      ? item.noteLogs
+      : (item.note ? [item.note] : []);
+    const latestNote = noteLogs.length > 0 ? noteLogs[noteLogs.length - 1] : (item.note || "");
+    return { pureNote: item.note || "", latestNote, noteLogs, logs: cleanLogs };
   }
 
   function renderTable() {
@@ -414,7 +411,7 @@
       if (fStore !== "ALL" && item.store !== fStore) return false;
       if (fSearch) {
         const parsed = parseItemData(item);
-        const hay = `${item.model} ${item.imei} ${item.spec} ${parsed.pureNote}`.toLowerCase();
+        const hay = `${item.model} ${item.imei} ${item.spec} ${parsed.noteLogs.join(" ")}`.toLowerCase();
         if (!hay.includes(fSearch)) return false;
       }
       return true;
@@ -424,7 +421,7 @@
     tbody.innerHTML = filtered.map(item => {
       const isHold = item.status === "HOLD";
       const displayPrice = isHold ? item.targetPrice : item.soldPrice;
-      const { pureNote } = parseItemData(item);
+      const { latestNote } = parseItemData(item);
 
       return `<tr>
         <td><span class="badge ${isHold ? "st-hold" : "st-sold"}">${isHold ? "보유중" : "판매완료"}</span></td>
@@ -437,7 +434,8 @@
         ${isAdmin ? `<td>${fmt(item.buyPrice)}</td>` : ""}
         <td style="font-weight:700; color:#2563eb;">${fmt(displayPrice)}</td>
         <td style="font-size:12px; color:#1e293b; text-align:left; white-space:nowrap;">
-          ${pureNote || "-"} <button type="button" class="btn btn-gray" style="padding:2px 6px; font-size:11px; margin-left:4px;" onclick="editNote(${item.id})">✏️</button>
+          <span style="cursor:pointer;" onclick="openNoteModal(${item.id})">${latestNote || "-"}</span>
+          <button type="button" class="btn btn-gray" style="padding:2px 6px; font-size:11px; margin-left:4px;" onclick="openNoteModal(${item.id})">💬</button>
         </td>
         <td><button type="button" class="btn btn-gray" onclick="openHistory(${item.id})">📜 이력</button></td>
         <td style="white-space:nowrap;">
@@ -464,23 +462,44 @@
     document.getElementById("modal-history").style.display = "flex";
   }
 
+  function openNoteModal(id) {
+    const item = inventory.find(x => x.id === id);
+    if (!item) return;
+    activeItemId = id;
+    const { noteLogs } = parseItemData(item);
+
+    document.getElementById("note-title").textContent = `${item.model} (${item.spec || "-"} / 일련번호: ${item.imei || "없음"})`;
+    document.getElementById("note-list").innerHTML = noteLogs.length > 0
+      ? noteLogs.map((s, idx) => `<div><strong>${idx + 1}.</strong> ${s}</div>`).join("")
+      : "<div>등록된 비고 내역이 없습니다.</div>";
+    document.getElementById("note-new-input").value = "";
+    document.getElementById("modal-note").style.display = "flex";
+    setTimeout(() => document.getElementById("note-new-input").focus(), 50);
+  }
+
+  function addNoteLog() {
+    const item = inventory.find(x => x.id === activeItemId);
+    if (!item) return;
+    const txt = document.getElementById("note-new-input").value.trim();
+    if (!txt) return;
+
+    const { noteLogs, logs } = parseItemData(item);
+    const entry = `${txt}(${currentUser.name}) ${getTodayStr()}`;
+    noteLogs.push(entry);
+    item.note = txt;
+    item.noteLogs = noteLogs;
+    item.logs = logs;
+    saveData();
+    openNoteModal(item.id);
+  }
+
   function closeModals() {
     document.getElementById("modal-transfer").style.display = "none";
     document.getElementById("modal-sell").style.display = "none";
     document.getElementById("modal-history").style.display = "none";
+    document.getElementById("modal-note").style.display = "none";
     document.getElementById("modal-edit").style.display = "none";
     activeItemId = null;
-  }
-
-  function editNote(id) {
-    const item = inventory.find(x => x.id === id);
-    if (!item) return;
-    const { pureNote, logs } = parseItemData(item);
-    const addText = prompt(`[현재 비고: ${pureNote || "없음"}]\n추가할 비고 내용을 입력하세요 (기존 비고 뒤에 자동으로 이어집니다):`, "");
-    if (addText === null || !addText.trim()) return;
-    item.note = pureNote ? `${pureNote} / ${addText.trim()}` : addText.trim();
-    item.logs = logs;
-    saveData();
   }
   function openEdit(id) {
     if (!currentUser || currentUser.role !== "admin") return;
@@ -508,7 +527,7 @@
     const model = document.getElementById("ed-model").value.trim();
     if (!model) { alert("모델명을 입력해 주세요."); return; }
 
-    const { logs } = parseItemData(item);
+    const { noteLogs, logs } = parseItemData(item);
     item.store = document.getElementById("ed-store").value;
     item.grade = document.getElementById("ed-grade").value;
     item.model = model;
@@ -519,7 +538,12 @@
     if (item.status === "HOLD") item.targetPrice = newPrice;
     else item.soldPrice = newPrice;
 
-    item.note = document.getElementById("ed-note").value.trim();
+    const editedNote = document.getElementById("ed-note").value.trim();
+    item.note = editedNote;
+    if (editedNote && noteLogs.length === 0) {
+      noteLogs.push(`${editedNote}(${currentUser.name}) ${getTodayStr()}`);
+    }
+    item.noteLogs = noteLogs;
     item.logs = logs;
     saveData();
     closeModals();
@@ -538,11 +562,10 @@
     const item = inventory.find(x => x.id === activeItemId);
     const target = document.getElementById("tr-target-store").value;
     if (item && item.store !== target) {
-      const { pureNote, logs } = parseItemData(item);
-      const prev = item.store;
+      const { noteLogs, logs } = parseItemData(item);
       item.store = target;
-      item.note = pureNote;
-      logs.push(`${shortStore(prev)} => ${shortStore(target)} 이관처리(${currentUser.name}) ${getNowDateTime()}`);
+      logs.push(`이관 : ${target}(${currentUser.name}) ${getTodayStr()}`);
+      item.noteLogs = noteLogs;
       item.logs = logs;
       saveData();
     }
@@ -562,12 +585,12 @@
   function confirmSell() {
     const item = inventory.find(x => x.id === activeItemId);
     if (item) {
-      const { pureNote, logs } = parseItemData(item);
+      const { noteLogs, logs } = parseItemData(item);
       item.status = "SOLD";
       item.soldPrice = Number(document.getElementById("sell-price").value) || 0;
       const payNote = document.getElementById("sell-note").value.trim();
-      item.note = pureNote;
-      logs.push(`${shortStore(item.store)} 판매완료(${currentUser.name}${payNote ? " / " + payNote : ""}) ${getNowDateTime()}`);
+      logs.push(`판매 : ${item.store}(${currentUser.name}${payNote ? " / " + payNote : ""}) ${getTodayStr()}`);
+      item.noteLogs = noteLogs;
       item.logs = logs;
       saveData();
     }
@@ -598,15 +621,15 @@
   }
 
   function exportCSV() {
-    const headers = ["상태", "입고일", "보유지점", "모델명", "용량/색상", "일련번호", "등급", "매입가", "판매예정가", "실제판매가", "비고", "이동이력"];
+    const headers = ["상태", "입고일", "보유지점", "모델명", "용량/색상", "일련번호", "등급", "매입가", "판매예정가", "실제판매가", "비고이력", "이동이력"];
     const rows = inventory.map(i => {
-      const { pureNote, logs } = parseItemData(i);
+      const { noteLogs, logs } = parseItemData(i);
       return [
         i.status === "HOLD" ? "보유중" : "판매완료",
         i.date, i.store, i.model, i.spec, i.imei, i.grade,
         i.buyPrice, i.targetPrice, i.soldPrice,
-        `"${pureNote.replace(/"/g, '""')}"`,
-        `"${logs.join(" / ").replace(/"/g, '""')}"`
+        `"${noteLogs.join(" | ").replace(/"/g, '""')}"`,
+        `"${logs.join(" | ").replace(/"/g, '""')}"`
       ].join(",");
     });
 
@@ -614,7 +637,7 @@
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `광장중고폰_장부_${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `광장중고폰_장부_${getTodayStr()}.csv`;
     a.click();
   }
 
@@ -651,6 +674,8 @@
         for (let r = 1; r < lines.length; r++) {
           const cols = parseCSVLine(lines[r]);
           if (cols.length < 4 || !cols[3]) continue;
+          const nLogs = cols[10] ? cols[10].split(" | ").map(s => s.trim()).filter(Boolean) : [];
+          const mLogs = cols[11] ? cols[11].split(" | ").map(s => s.trim()).filter(Boolean) : [];
           loaded.push({
             id: Date.now() + r,
             status: (cols[0] || "").includes("판매") ? "SOLD" : "HOLD",
@@ -663,8 +688,9 @@
             buyPrice: Number(String(cols[7] || "0").replace(/[^0-9]/g, "")) || 0,
             targetPrice: Number(String(cols[8] || "0").replace(/[^0-9]/g, "")) || 0,
             soldPrice: Number(String(cols[9] || "0").replace(/[^0-9]/g, "")) || 0,
-            note: (cols[10] || "").trim(),
-            logs: cols[11] ? cols[11].split(" / ").map(s => s.trim()).filter(Boolean) : []
+            note: nLogs.length > 0 ? nLogs[nLogs.length - 1] : "",
+            noteLogs: nLogs,
+            logs: mLogs
           });
         }
 
