@@ -51,7 +51,7 @@
   <div class="login-box">
     <h2>📱 광장중고폰 관리</h2>
     <p>관리자 또는 직원 아이디로 로그인하세요.</p>
-    <input type="text" id="login-id" placeholder="아이디 (admin / staff1~5)" onkeyup="if(event.key==='Enter')handleLogin()">
+    <input type="text" id="login-id" placeholder="아이디 (admin / 1234 / 9438 / 1518)" onkeyup="if(event.key==='Enter')handleLogin()">
     <input type="password" id="login-pw" placeholder="비밀번호" onkeyup="if(event.key==='Enter')handleLogin()">
     <button onclick="handleLogin()">로그인</button>
     <div id="login-err" style="color:#ef4444; font-size:12.5px; margin-top:8px; display:none;">아이디 또는 비밀번호가 일치하지 않습니다.</div>
@@ -69,7 +69,6 @@
       <button class="btn btn-gray" onclick="logout()">로그아웃</button>
     </div>
   </header>
-  <!-- 관리자 전용 정산 요약 -->
   <div id="admin-stats" class="stats-grid" style="display:none;">
     <div class="stat-card"><div class="lbl">현재 보유 재고</div><div class="val" id="st-hold-cnt" style="color:#2563eb;">0대</div></div>
     <div class="stat-card"><div class="lbl">보유 재고 매입총액</div><div class="val" id="st-hold-cost">0원</div></div>
@@ -77,7 +76,6 @@
     <div class="stat-card"><div class="lbl">누적 순수익 (마진)</div><div class="val" id="st-sold-margin" style="color:#ea6c20;">0원</div></div>
   </div>
 
-  <!-- 매입(입고) 등록 카드 (관리자·직원 공통 권한) -->
   <div class="card">
     <div class="card-title">
       <span>1. 중고폰 입고(매입) 등록</span>
@@ -112,7 +110,6 @@
       <div class="form-group"><label>비고 (고객명/특이사항)</label><input type="text" id="in-memo" placeholder="메모 입력"></div>
     </div>
   </div>
-    <!-- 재고방 / 판매방 탭 구분 -->
   <div class="card">
     <div style="display:flex; gap:8px; margin-bottom:14px; border-bottom:2px solid #f1f5f9; padding-bottom:12px;">
       <button type="button" id="tab-hold" class="btn btn-blue" style="padding:10px 18px; font-size:14px;" onclick="switchRoom('HOLD')">📦 보유 재고방 (<span id="cnt-hold-tab">0</span>대)</button>
@@ -124,19 +121,19 @@
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <select id="flt-store" onchange="renderTable()" style="padding:6px 8px; border-radius:6px; border:1px solid var(--border); font-size:12.5px;">
           <option value="ALL">전체 지점</option>
-         <option value="휴대폰광장 본점">휴대폰광장 본점</option>
-       <option value="휴대폰광장 미장점">휴대폰광장 미장점</option>
+          <option value="휴대폰광장 본점">휴대폰광장 본점</option>
+          <option value="휴대폰광장 미장점">휴대폰광장 미장점</option>
           <option value="휴대폰광장 미룡점">휴대폰광장 미룡점</option>
           <option value="휴대폰광장 나운점">휴대폰광장 나운점</option>
-        <option value="휴대폰광장 4호점">휴대폰광장 4호점</option>
-        <option value="휴대폰광장 5호점">휴대폰광장 5호점</option>
+          <option value="휴대폰광장 4호점">휴대폰광장 4호점</option>
+          <option value="휴대폰광장 5호점">휴대폰광장 5호점</option>
         </select>
         <input type="text" id="flt-search" oninput="renderTable()" placeholder="모델명/IMEI 검색" style="padding:6px 10px; border-radius:6px; border:1px solid var(--border); font-size:12.5px; width:160px;">
       </div>
     </div>
     <div style="overflow-x:auto;">
       <table>
-               <thead>
+        <thead>
           <tr>
             <th>상태</th><th>입고일</th><th>보유지점</th><th>모델명</th><th>용량/색상</th><th>일련번호</th><th>등급</th>
             <th class="admin-col">매입가</th><th>판매(예정)가</th><th class="admin-col">순마진</th><th>비고</th><th>이력</th><th>관리</th>
@@ -147,8 +144,6 @@
     </div>
   </div>
 </div>
-
-<!-- 지점 이관 모달 -->
 <div id="modal-transfer" class="modal-bg">
   <div class="modal">
     <h3 style="margin:0 0 12px; font-size:17px;">🚚 지점 간 재고 이관</h3>
@@ -157,9 +152,9 @@
       <label>이관받을 지점 선택</label>
       <select id="tr-target-store">
         <option value="휴대폰광장 본점">휴대폰광장 본점</option>
-       <option value="휴대폰광장 미장점">휴대폰광장 미장점</option>
-          <option value="휴대폰광장 미룡점">휴대폰광장 미룡점</option>
-          <option value="휴대폰광장 나운점">휴대폰광장 나운점</option>
+        <option value="휴대폰광장 미장점">휴대폰광장 미장점</option>
+        <option value="휴대폰광장 미룡점">휴대폰광장 미룡점</option>
+        <option value="휴대폰광장 나운점">휴대폰광장 나운점</option>
         <option value="휴대폰광장 4호점">휴대폰광장 4호점</option>
         <option value="휴대폰광장 5호점">휴대폰광장 5호점</option>
       </select>
@@ -171,7 +166,6 @@
   </div>
 </div>
 
-<!-- 판매 처리 모달 -->
 <div id="modal-sell" class="modal-bg">
   <div class="modal">
     <h3 style="margin:0 0 12px; font-size:17px;">💰 중고폰 판매(출고) 처리</h3>
@@ -191,19 +185,19 @@
   </div>
 </div>
 <script>
-    const STAFF_ACCOUNTS = {
+  const STAFF_ACCOUNTS = {
     "admin":  { pw: "1234", name: "관리자", store: "휴대폰광장 본점", role: "admin" },
     "1234":   { pw: "1234", name: "김현곤", store: "휴대폰광장 미장점", role: "staff" },
     "9438":   { pw: "1234", name: "조은선", store: "휴대폰광장 미룡점", role: "staff" },
     "1518":   { pw: "1234", name: "조영아", store: "휴대폰광장 나운점", role: "staff" },
     "staff4": { pw: "4444", name: "직원4", store: "휴대폰광장 4호점", role: "staff" },
     "staff5": { pw: "5555", name: "직원5", store: "휴대폰광장 5호점", role: "staff" }
-    };
-
+  };
 
   let currentUser = null;
   let inventory = JSON.parse(localStorage.getItem("gwangjang_used_db") || "[]");
   let activeItemId = null;
+  let currentRoom = "HOLD";
 
   window.onload = function() {
     const saved = sessionStorage.getItem("usedLoggedUser");
@@ -281,9 +275,6 @@
     alert("광장중고폰 재고로 등록되었습니다.");
   }
 
-  function renderTable() {
-       let currentRoom = "HOLD";
-
   function switchRoom(room) {
     currentRoom = room;
     const btnHold = document.getElementById("tab-hold");
@@ -301,7 +292,6 @@
     }
     renderTable();
   }
-
   function renderTable() {
     const isAdmin = currentUser && currentUser.role === "admin";
     const fStore = document.getElementById("flt-store").value;
@@ -352,8 +342,6 @@
 
     if (isAdmin) updateAdminStats();
   }
-
-
   function closeModals() {
     document.getElementById("modal-transfer").style.display = "none";
     document.getElementById("modal-sell").style.display = "none";
