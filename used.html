@@ -198,13 +198,40 @@
   </div>
 </div>
 
-<div id="modal-history" class="modal-bg">
+<div id="modal-edit" class="modal-bg">
   <div class="modal" style="max-width:440px;">
-    <h3 style="margin:0 0 10px; font-size:17px;">📜 단말기 이동·판매 상세 이력</h3>
-    <div id="hist-title" style="font-size:13.5px; font-weight:700; color:#1e293b; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;"></div>
-    <div id="hist-list" style="font-size:13px; color:#334155; line-height:1.7; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"></div>
-    <div style="margin-top:14px; text-align:right;">
-      <button class="btn btn-dark" style="padding:8px 18px;" onclick="closeModals()">닫기</button>
+    <h3 style="margin:0 0 12px; font-size:17px;">🛠️ 단말기 전체 정보 수정 (관리자)</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div class="form-group">
+        <label>보유 지점</label>
+        <select id="ed-store">
+          <option value="휴대폰광장 본점">휴대폰광장 본점</option>
+          <option value="휴대폰광장 미장점">휴대폰광장 미장점</option>
+          <option value="휴대폰광장 미룡점">휴대폰광장 미룡점</option>
+          <option value="휴대폰광장 나운점">휴대폰광장 나운점</option>
+          <option value="휴대폰광장 4호점">휴대폰광장 4호점</option>
+          <option value="휴대폰광장 5호점">휴대폰광장 5호점</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>등급</label>
+        <select id="ed-grade">
+          <option value="S급">S급 (무기스)</option>
+          <option value="A급">A급 (미세사용감)</option>
+          <option value="B급">B급 (찍힘/잔상)</option>
+          <option value="파손/차감">파손/차감</option>
+        </select>
+      </div>
+      <div class="form-group"><label>모델명</label><input type="text" id="ed-model"></div>
+      <div class="form-group"><label>용량 / 색상</label><input type="text" id="ed-spec"></div>
+      <div class="form-group"><label>일련번호 / IMEI</label><input type="text" id="ed-imei"></div>
+      <div class="form-group"><label>매입가 (원)</label><input type="number" id="ed-buy" style="text-align:right; font-weight:700;"></div>
+      <div class="form-group"><label>판매(예정)가 (원)</label><input type="number" id="ed-price" style="text-align:right; font-weight:700;"></div>
+      <div class="form-group"><label>비고</label><input type="text" id="ed-note"></div>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:16px;">
+      <button class="btn btn-primary" style="flex:1; padding:10px;" onclick="confirmEdit()">수정 저장</button>
+      <button class="btn btn-gray" style="padding:10px 16px;" onclick="closeModals()">취소</button>
     </div>
   </div>
 </div>
@@ -351,7 +378,7 @@
       const splitIdx = rawMemo.indexOf("[등록:");
       const pureNote = splitIdx > -1 ? rawMemo.slice(0, splitIdx).trim() : rawMemo;
 
-      return `<tr>
+           return `<tr>
         <td><span class="badge ${isHold ? "st-hold" : "st-sold"}">${isHold ? "보유중" : "판매완료"}</span></td>
         <td>${item.date}</td>
         <td><strong>${item.store}</strong></td>
@@ -361,11 +388,13 @@
         <td>${item.grade}</td>
         ${isAdmin ? `<td>${fmt(item.buyPrice)}</td>` : ""}
         <td style="font-weight:700; color:#2563eb;">${fmt(displayPrice)}</td>
-        <td style="font-size:12px; color:#1e293b; text-align:left; white-space:nowrap;">${pureNote || "-"}</td>
+        <td style="font-size:12px; color:#1e293b; text-align:left; white-space:nowrap;">
+          ${pureNote || "-"} <button class="btn btn-gray" style="padding:2px 6px; font-size:11px; margin-left:4px;" onclick="editNote(${item.id})">✏️</button>
+        </td>
         <td><button class="btn btn-gray" onclick="openHistory(${item.id})">📜 이력</button></td>
         <td style="white-space:nowrap;">
           ${isHold ? `<button class="btn btn-blue" onclick="openTransfer(${item.id})">이관</button> <button class="btn btn-green" onclick="openSell(${item.id})">판매</button>` : ""}
-          ${isAdmin ? `<button class="btn btn-red" onclick="deleteItem(${item.id})">삭제</button>` : ""}
+          ${isAdmin ? `<button class="btn btn-dark" onclick="openEdit(${item.id})">수정</button> <button class="btn btn-red" onclick="deleteItem(${item.id})">삭제</button>` : ""}
         </td>
       </tr>`;
     }).join("");
@@ -386,12 +415,78 @@
     document.getElementById("modal-history").style.display = "flex";
   }
 
-  function closeModals() {
+   function closeModals() {
     document.getElementById("modal-transfer").style.display = "none";
     document.getElementById("modal-sell").style.display = "none";
     document.getElementById("modal-history").style.display = "none";
+    const edModal = document.getElementById("modal-edit");
+    if (edModal) edModal.style.display = "none";
     activeItemId = null;
   }
+
+  function editNote(id) {
+    const item = inventory.find(x => x.id === id);
+    if (!item) return;
+    const rawMemo = item.memo || "";
+    const splitIdx = rawMemo.indexOf("[등록:");
+    const pureNote = splitIdx > -1 ? rawMemo.slice(0, splitIdx).trim() : rawMemo;
+    const logPart = splitIdx > -1 ? rawMemo.slice(splitIdx).trim() : `[등록:${currentUser.name}]`;
+
+    const nextNote = prompt("수정할 비고 내용을 입력하세요:", pureNote);
+    if (nextNote === null) return;
+    item.memo = `${nextNote.trim()} ${logPart} → [비고수정:${currentUser.name}]`.trim();
+    saveData();
+  }
+
+  function openEdit(id) {
+    if (!currentUser || currentUser.role !== "admin") return;
+    const item = inventory.find(x => x.id === id);
+    if (!item) return;
+    activeItemId = id;
+
+    const rawMemo = item.memo || "";
+    const splitIdx = rawMemo.indexOf("[등록:");
+    const pureNote = splitIdx > -1 ? rawMemo.slice(0, splitIdx).trim() : rawMemo;
+
+    document.getElementById("ed-store").value = item.store;
+    document.getElementById("ed-grade").value = item.grade;
+    document.getElementById("ed-model").value = item.model;
+    document.getElementById("ed-spec").value = item.spec || "";
+    document.getElementById("ed-imei").value = item.imei || "";
+    document.getElementById("ed-buy").value = item.buyPrice || 0;
+    document.getElementById("ed-price").value = item.status === "HOLD" ? (item.targetPrice || 0) : (item.soldPrice || 0);
+    document.getElementById("ed-note").value = pureNote;
+    document.getElementById("modal-edit").style.display = "flex";
+  }
+
+  function confirmEdit() {
+    if (!currentUser || currentUser.role !== "admin") return;
+    const item = inventory.find(x => x.id === activeItemId);
+    if (!item) return;
+
+    const model = document.getElementById("ed-model").value.trim();
+    if (!model) { alert("모델명을 입력해 주세요."); return; }
+
+    const rawMemo = item.memo || "";
+    const splitIdx = rawMemo.indexOf("[등록:");
+    const logPart = splitIdx > -1 ? rawMemo.slice(splitIdx).trim() : `[등록:${currentUser.name}]`;
+    const newNote = document.getElementById("ed-note").value.trim();
+
+    item.store = document.getElementById("ed-store").value;
+    item.grade = document.getElementById("ed-grade").value;
+    item.model = model;
+    item.spec = document.getElementById("ed-spec").value.trim();
+    item.imei = document.getElementById("ed-imei").value.trim();
+    item.buyPrice = Number(document.getElementById("ed-buy").value) || 0;
+    const newPrice = Number(document.getElementById("ed-price").value) || 0;
+    if (item.status === "HOLD") item.targetPrice = newPrice;
+    else item.soldPrice = newPrice;
+
+    item.memo = `${newNote} ${logPart} → [전체수정:${currentUser.name}]`.trim();
+    saveData();
+    closeModals();
+  }
+
 
   function openTransfer(id) {
     const item = inventory.find(x => x.id === id);
