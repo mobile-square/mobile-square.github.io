@@ -210,14 +210,10 @@
 
 <div id="modal-note" class="modal-bg">
   <div class="modal" style="max-width:440px;">
-    <h3 style="margin:0 0 10px; font-size:17px;">💬 비고 내역 및 추가</h3>
+    <h3 style="margin:0 0 10px; font-size:17px;">💬 비고 상세 이력</h3>
     <div id="note-title" style="font-size:13.5px; font-weight:700; color:#1e293b; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;"></div>
-    <div id="note-list" style="font-size:13px; color:#334155; line-height:1.8; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; max-height:200px; overflow-y:auto;"></div>
-    <div style="display:flex; gap:6px; margin-top:12px;">
-      <input type="text" id="note-new-input" placeholder="추가할 비고 입력" onkeyup="if(event.key==='Enter')addNoteLog()" style="flex:1; padding:8px 10px; border:1px solid var(--border); border-radius:7px; font-size:13.5px;">
-      <button type="button" class="btn btn-primary" style="padding:8px 14px;" onclick="addNoteLog()">추가</button>
-    </div>
-    <div style="margin-top:12px; text-align:right;">
+    <div id="note-list" style="font-size:13px; color:#334155; line-height:1.8; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; max-height:220px; overflow-y:auto;"></div>
+    <div style="margin-top:14px; text-align:right;">
       <button type="button" class="btn btn-dark" style="padding:8px 18px;" onclick="closeModals()">닫기</button>
     </div>
   </div>
@@ -252,7 +248,7 @@
       <div class="form-group"><label>일련번호 / IMEI</label><input type="text" id="ed-imei"></div>
       <div class="form-group"><label>매입가 (원)</label><input type="number" id="ed-buy" style="text-align:right; font-weight:700;"></div>
       <div class="form-group"><label>판매(예정)가 (원)</label><input type="number" id="ed-price" style="text-align:right; font-weight:700;"></div>
-      <div class="form-group"><label>최신 비고</label><input type="text" id="ed-note"></div>
+      <div class="form-group"><label>비고</label><input type="text" id="ed-note"></div>
     </div>
     <div style="display:flex; gap:8px; margin-top:16px;">
       <button type="button" class="btn btn-primary" style="flex:1; padding:10px;" onclick="confirmEdit()">수정 저장</button>
@@ -385,8 +381,9 @@
     const noteLogs = Array.isArray(item.noteLogs)
       ? item.noteLogs
       : (item.note ? [item.note] : []);
-    const latestNote = noteLogs.length > 0 ? noteLogs[noteLogs.length - 1] : (item.note || "");
-    return { pureNote: item.note || "", latestNote, noteLogs, logs: cleanLogs };
+    const lastEntry = noteLogs.length > 0 ? noteLogs[noteLogs.length - 1] : (item.note || "");
+    const latestCleanNote = lastEntry.replace(/\([^)]+\)\s*\d{4}-\d{2}-\d{2}$/, "").trim();
+    return { pureNote: latestCleanNote, latestCleanNote, noteLogs, logs: cleanLogs };
   }
 
   function renderTable() {
@@ -421,7 +418,7 @@
     tbody.innerHTML = filtered.map(item => {
       const isHold = item.status === "HOLD";
       const displayPrice = isHold ? item.targetPrice : item.soldPrice;
-      const { latestNote } = parseItemData(item);
+      const { latestCleanNote } = parseItemData(item);
 
       return `<tr>
         <td><span class="badge ${isHold ? "st-hold" : "st-sold"}">${isHold ? "보유중" : "판매완료"}</span></td>
@@ -434,8 +431,13 @@
         ${isAdmin ? `<td>${fmt(item.buyPrice)}</td>` : ""}
         <td style="font-weight:700; color:#2563eb;">${fmt(displayPrice)}</td>
         <td style="font-size:12px; color:#1e293b; text-align:left; white-space:nowrap;">
-          <span style="cursor:pointer;" onclick="openNoteModal(${item.id})">${latestNote || "-"}</span>
-          <button type="button" class="btn btn-gray" style="padding:2px 6px; font-size:11px; margin-left:4px;" onclick="openNoteModal(${item.id})">💬</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="cursor:pointer;" onclick="openNoteModal(${item.id})">${latestCleanNote || "-"}</span>
+            <span style="flex-shrink:0;">
+              <button type="button" class="btn btn-gray" style="padding:2px 6px; font-size:11px;" title="비고 이력 보기" onclick="openNoteModal(${item.id})">💬</button>
+              <button type="button" class="btn btn-gray" style="padding:2px 6px; font-size:11px; margin-left:2px;" title="비고 추가/수정" onclick="editNote(${item.id})">✏️</button>
+            </span>
+          </div>
         </td>
         <td><button type="button" class="btn btn-gray" onclick="openHistory(${item.id})">📜 이력</button></td>
         <td style="white-space:nowrap;">
@@ -465,32 +467,28 @@
   function openNoteModal(id) {
     const item = inventory.find(x => x.id === id);
     if (!item) return;
-    activeItemId = id;
     const { noteLogs } = parseItemData(item);
 
     document.getElementById("note-title").textContent = `${item.model} (${item.spec || "-"} / 일련번호: ${item.imei || "없음"})`;
     document.getElementById("note-list").innerHTML = noteLogs.length > 0
       ? noteLogs.map((s, idx) => `<div><strong>${idx + 1}.</strong> ${s}</div>`).join("")
-      : "<div>등록된 비고 내역이 없습니다.</div>";
-    document.getElementById("note-new-input").value = "";
+      : "<div>등록된 비고 이력이 없습니다.</div>";
     document.getElementById("modal-note").style.display = "flex";
-    setTimeout(() => document.getElementById("note-new-input").focus(), 50);
   }
 
-  function addNoteLog() {
-    const item = inventory.find(x => x.id === activeItemId);
+  function editNote(id) {
+    const item = inventory.find(x => x.id === id);
     if (!item) return;
-    const txt = document.getElementById("note-new-input").value.trim();
-    if (!txt) return;
+    const { latestCleanNote, noteLogs, logs } = parseItemData(item);
+    const txt = prompt(`[현재 비고: ${latestCleanNote || "없음"}]\n추가할 비고 내용을 입력하세요:`, "");
+    if (txt === null || !txt.trim()) return;
 
-    const { noteLogs, logs } = parseItemData(item);
-    const entry = `${txt}(${currentUser.name}) ${getTodayStr()}`;
-    noteLogs.push(entry);
-    item.note = txt;
+    const cleanTxt = txt.trim();
+    noteLogs.push(`${cleanTxt}(${currentUser.name}) ${getTodayStr()}`);
+    item.note = cleanTxt;
     item.noteLogs = noteLogs;
     item.logs = logs;
     saveData();
-    openNoteModal(item.id);
   }
 
   function closeModals() {
@@ -506,7 +504,7 @@
     const item = inventory.find(x => x.id === id);
     if (!item) return;
     activeItemId = id;
-    const { pureNote } = parseItemData(item);
+    const { latestCleanNote } = parseItemData(item);
 
     document.getElementById("ed-store").value = item.store;
     document.getElementById("ed-grade").value = item.grade;
@@ -515,7 +513,7 @@
     document.getElementById("ed-imei").value = item.imei || "";
     document.getElementById("ed-buy").value = item.buyPrice || 0;
     document.getElementById("ed-price").value = item.status === "HOLD" ? (item.targetPrice || 0) : (item.soldPrice || 0);
-    document.getElementById("ed-note").value = pureNote;
+    document.getElementById("ed-note").value = latestCleanNote;
     document.getElementById("modal-edit").style.display = "flex";
   }
 
@@ -527,7 +525,7 @@
     const model = document.getElementById("ed-model").value.trim();
     if (!model) { alert("모델명을 입력해 주세요."); return; }
 
-    const { noteLogs, logs } = parseItemData(item);
+    const { latestCleanNote, noteLogs, logs } = parseItemData(item);
     item.store = document.getElementById("ed-store").value;
     item.grade = document.getElementById("ed-grade").value;
     item.model = model;
@@ -539,9 +537,9 @@
     else item.soldPrice = newPrice;
 
     const editedNote = document.getElementById("ed-note").value.trim();
-    item.note = editedNote;
-    if (editedNote && noteLogs.length === 0) {
-      noteLogs.push(`${editedNote}(${currentUser.name}) ${getTodayStr()}`);
+    if (editedNote !== latestCleanNote) {
+      item.note = editedNote;
+      if (editedNote) noteLogs.push(`${editedNote}(${currentUser.name}) ${getTodayStr()}`);
     }
     item.noteLogs = noteLogs;
     item.logs = logs;
