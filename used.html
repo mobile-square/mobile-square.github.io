@@ -202,7 +202,7 @@
   <div class="modal" style="max-width:440px;">
     <h3 style="margin:0 0 10px; font-size:17px;">📜 단말기 이동·판매 상세 이력</h3>
     <div id="hist-title" style="font-size:13.5px; font-weight:700; color:#1e293b; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;"></div>
-    <div id="hist-list" style="font-size:13px; color:#334155; line-height:1.7; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"></div>
+    <div id="hist-list" style="font-size:13px; color:#334155; line-height:1.8; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;"></div>
     <div style="margin-top:14px; text-align:right;">
       <button type="button" class="btn btn-dark" style="padding:8px 18px;" onclick="closeModals()">닫기</button>
     </div>
@@ -309,18 +309,34 @@
 
   function fmt(n) { return (Number(n) || 0).toLocaleString("ko-KR") + "원"; }
 
+  function getNowDateTime() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    return `${y}-${m}-${d} ${hh}:${mm}`;
+  }
+
+  function shortStore(name) {
+    return (name || "").replace("휴대폰광장 ", "");
+  }
+
   function registerPhone() {
     const model = document.getElementById("in-model").value.trim();
     if (!model) { alert("모델명을 입력해 주세요."); return; }
 
-    const now = new Date();
-    const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+    const dt = getNowDateTime();
+    const dateStr = dt.slice(0, 10);
+    const storeName = document.getElementById("in-store").value;
+    const pureNote = document.getElementById("in-memo").value.trim();
 
     inventory.unshift({
       id: Date.now(),
       status: "HOLD",
       date: dateStr,
-      store: document.getElementById("in-store").value,
+      store: storeName,
       model,
       spec: document.getElementById("in-spec").value.trim(),
       imei: document.getElementById("in-imei").value.trim(),
@@ -328,7 +344,8 @@
       buyPrice: Number(document.getElementById("in-buy").value) || 0,
       targetPrice: Number(document.getElementById("in-target").value) || 0,
       soldPrice: 0,
-      memo: document.getElementById("in-memo").value.trim() + ` [등록:${currentUser.name}]`
+      note: pureNote,
+      logs: [`${shortStore(storeName)} 입고등록(${currentUser.name}) ${dt}`]
     });
 
     ["in-model", "in-spec", "in-imei", "in-memo"].forEach(id => document.getElementById(id).value = "");
@@ -353,6 +370,20 @@
     }
     renderTable();
   }
+  function parseItemData(item) {
+    if (Array.isArray(item.logs)) {
+      return { pureNote: item.note || "", logs: item.logs };
+    }
+    const raw = item.memo || "";
+    const splitIdx = raw.indexOf("[등록:");
+    const pureNote = splitIdx > -1 ? raw.slice(0, splitIdx).trim() : raw;
+    const oldLog = splitIdx > -1 ? raw.slice(splitIdx).trim() : "";
+    const logs = oldLog
+      ? oldLog.split("→").map(s => s.replace(/^\[|\]$/g, "").trim()).filter(s => s && !s.startsWith("전체수정") && !s.startsWith("비고수정"))
+      : [];
+    return { pureNote, logs };
+  }
+
   function renderTable() {
     const isAdmin = currentUser && currentUser.role === "admin";
     const fStore = document.getElementById("flt-store").value;
@@ -374,7 +405,8 @@
       if (!fSearch && item.status !== currentRoom) return false;
       if (fStore !== "ALL" && item.store !== fStore) return false;
       if (fSearch) {
-        const hay = `${item.model} ${item.imei} ${item.spec} ${item.memo}`.toLowerCase();
+        const parsed = parseItemData(item);
+        const hay = `${item.model} ${item.imei} ${item.spec} ${parsed.pureNote}`.toLowerCase();
         if (!hay.includes(fSearch)) return false;
       }
       return true;
@@ -384,10 +416,7 @@
     tbody.innerHTML = filtered.map(item => {
       const isHold = item.status === "HOLD";
       const displayPrice = isHold ? item.targetPrice : item.soldPrice;
-
-      const rawMemo = item.memo || "";
-      const splitIdx = rawMemo.indexOf("[등록:");
-      const pureNote = splitIdx > -1 ? rawMemo.slice(0, splitIdx).trim() : rawMemo;
+      const { pureNote } = parseItemData(item);
 
       return `<tr>
         <td><span class="badge ${isHold ? "st-hold" : "st-sold"}">${isHold ? "보유중" : "판매완료"}</span></td>
@@ -412,15 +441,16 @@
 
     if (isAdmin) updateAdminStats();
   }
+
   function openHistory(id) {
     const item = inventory.find(x => x.id === id);
     if (!item) return;
     document.getElementById("hist-title").textContent = `${item.model} (${item.spec || "-"} / 일련번호: ${item.imei || "없음"})`;
 
-    const rawMemo = item.memo || "";
-    const splitIdx = rawMemo.indexOf("[등록:");
-    const logPart = splitIdx > -1 ? rawMemo.slice(splitIdx).trim() : "기록된 상세 이력이 없습니다.";
-    const steps = logPart.split("→").map((s, idx) => `<div><strong>${idx + 1}.</strong> ${s.trim()}</div>`).join("");
+    const { logs } = parseItemData(item);
+    const steps = logs.length > 0
+      ? logs.map((s, idx) => `<div><strong>${idx + 1}.</strong> ${s}</div>`).join("")
+      : "<div>기록된 이동·판매 이력이 없습니다.</div>";
 
     document.getElementById("hist-list").innerHTML = steps;
     document.getElementById("modal-history").style.display = "flex";
@@ -433,18 +463,14 @@
     document.getElementById("modal-edit").style.display = "none";
     activeItemId = null;
   }
-
   function editNote(id) {
     const item = inventory.find(x => x.id === id);
     if (!item) return;
-    const rawMemo = item.memo || "";
-    const splitIdx = rawMemo.indexOf("[등록:");
-    const pureNote = splitIdx > -1 ? rawMemo.slice(0, splitIdx).trim() : rawMemo;
-    const logPart = splitIdx > -1 ? rawMemo.slice(splitIdx).trim() : `[등록:${currentUser.name}]`;
-
-    const nextNote = prompt("수정할 비고 내용을 입력하세요:", pureNote);
+    const { pureNote, logs } = parseItemData(item);
+    const nextNote = prompt("비고 내용을 수정하거나 뒤에 이어 적으세요 (기존 내용 유지됨):", pureNote);
     if (nextNote === null) return;
-    item.memo = `${nextNote.trim()} ${logPart} → [비고수정:${currentUser.name}]`.trim();
+    item.note = nextNote.trim();
+    item.logs = logs;
     saveData();
   }
 
@@ -453,10 +479,7 @@
     const item = inventory.find(x => x.id === id);
     if (!item) return;
     activeItemId = id;
-
-    const rawMemo = item.memo || "";
-    const splitIdx = rawMemo.indexOf("[등록:");
-    const pureNote = splitIdx > -1 ? rawMemo.slice(0, splitIdx).trim() : rawMemo;
+    const { pureNote } = parseItemData(item);
 
     document.getElementById("ed-store").value = item.store;
     document.getElementById("ed-grade").value = item.grade;
@@ -477,11 +500,7 @@
     const model = document.getElementById("ed-model").value.trim();
     if (!model) { alert("모델명을 입력해 주세요."); return; }
 
-    const rawMemo = item.memo || "";
-    const splitIdx = rawMemo.indexOf("[등록:");
-    const logPart = splitIdx > -1 ? rawMemo.slice(splitIdx).trim() : `[등록:${currentUser.name}]`;
-    const newNote = document.getElementById("ed-note").value.trim();
-
+    const { logs } = parseItemData(item);
     item.store = document.getElementById("ed-store").value;
     item.grade = document.getElementById("ed-grade").value;
     item.model = model;
@@ -492,10 +511,12 @@
     if (item.status === "HOLD") item.targetPrice = newPrice;
     else item.soldPrice = newPrice;
 
-    item.memo = `${newNote} ${logPart} → [전체수정:${currentUser.name}]`.trim();
+    item.note = document.getElementById("ed-note").value.trim();
+    item.logs = logs;
     saveData();
     closeModals();
   }
+
   function openTransfer(id) {
     const item = inventory.find(x => x.id === id);
     if (!item) return;
@@ -509,9 +530,12 @@
     const item = inventory.find(x => x.id === activeItemId);
     const target = document.getElementById("tr-target-store").value;
     if (item && item.store !== target) {
+      const { pureNote, logs } = parseItemData(item);
       const prev = item.store;
       item.store = target;
-      item.memo += ` → [이관:${prev}→${target}/${currentUser.name}]`;
+      item.note = pureNote;
+      logs.push(`${shortStore(prev)} => ${shortStore(target)} 이관처리(${currentUser.name}) ${getNowDateTime()}`);
+      item.logs = logs;
       saveData();
     }
     closeModals();
@@ -530,10 +554,13 @@
   function confirmSell() {
     const item = inventory.find(x => x.id === activeItemId);
     if (item) {
+      const { pureNote, logs } = parseItemData(item);
       item.status = "SOLD";
       item.soldPrice = Number(document.getElementById("sell-price").value) || 0;
-      const note = document.getElementById("sell-note").value.trim();
-      item.memo += ` → [판매:${currentUser.name}${note ? "/" + note : ""}]`;
+      const payNote = document.getElementById("sell-note").value.trim();
+      item.note = pureNote;
+      logs.push(`${shortStore(item.store)} 판매완료(${currentUser.name}${payNote ? " / " + payNote : ""}) ${getNowDateTime()}`);
+      item.logs = logs;
       saveData();
     }
     closeModals();
@@ -546,7 +573,6 @@
       saveData();
     }
   }
-
   function updateAdminStats() {
     let allCnt = 0, mijangCnt = 0, miryongCnt = 0, naunCnt = 0;
     inventory.forEach(item => {
@@ -564,13 +590,17 @@
   }
 
   function exportCSV() {
-    const headers = ["상태", "입고일", "보유지점", "모델명", "용량/색상", "일련번호", "등급", "매입가", "판매예정가", "실제판매가", "비고/이력"];
-    const rows = inventory.map(i => [
-      i.status === "HOLD" ? "보유중" : "판매완료",
-      i.date, i.store, i.model, i.spec, i.imei, i.grade,
-      i.buyPrice, i.targetPrice, i.soldPrice,
-      `"${(i.memo || "").replace(/"/g, '""')}"`
-    ].join(","));
+    const headers = ["상태", "입고일", "보유지점", "모델명", "용량/색상", "일련번호", "등급", "매입가", "판매예정가", "실제판매가", "비고", "이동이력"];
+    const rows = inventory.map(i => {
+      const { pureNote, logs } = parseItemData(i);
+      return [
+        i.status === "HOLD" ? "보유중" : "판매완료",
+        i.date, i.store, i.model, i.spec, i.imei, i.grade,
+        i.buyPrice, i.targetPrice, i.soldPrice,
+        `"${pureNote.replace(/"/g, '""')}"`,
+        `"${logs.join(" / ").replace(/"/g, '""')}"`
+      ].join(",");
+    });
 
     const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
