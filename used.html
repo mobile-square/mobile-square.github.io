@@ -64,9 +64,8 @@
     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
       <span id="user-badge" style="font-size:13px; font-weight:700; color:#475569; margin-right:4px;"></span>
       <button id="btn-excel" class="btn btn-green" style="display:none;" onclick="exportCSV()">📊 엑셀 다운로드</button>
-      <button id="btn-backup" class="btn btn-dark" style="display:none;" onclick="exportBackup()">💾 백업 저장</button>
-      <button id="btn-restore" class="btn btn-blue" style="display:none;" onclick="document.getElementById('restore-file').click()">📂 백업 불러오기</button>
-      <input type="file" id="restore-file" accept=".json" style="display:none;" onchange="importBackup(event)">
+      <button id="btn-excel-in" class="btn btn-blue" style="display:none;" onclick="document.getElementById('csv-file').click()">📂 엑셀 불러오기</button>
+      <input type="file" id="csv-file" accept=".csv" style="display:none;" onchange="importCSV(event)">
       <button class="btn btn-gray" onclick="logout()">로그아웃</button>
     </div>
   </header>
@@ -288,8 +287,7 @@
 
     document.getElementById("admin-stats").style.display = isAdmin ? "grid" : "none";
     document.getElementById("btn-excel").style.display = isAdmin ? "inline-block" : "none";
-    document.getElementById("btn-backup").style.display = isAdmin ? "inline-block" : "none";
-    document.getElementById("btn-restore").style.display = isAdmin ? "inline-block" : "none";
+    document.getElementById("btn-excel-in").style.display = isAdmin ? "inline-block" : "none";
     document.querySelectorAll(".admin-col").forEach(el => el.style.display = isAdmin ? "" : "none");
 
     renderTable();
@@ -372,14 +370,24 @@
   }
   function parseItemData(item) {
     if (Array.isArray(item.logs)) {
-      return { pureNote: item.note || "", logs: item.logs };
+      const cleanLogs = item.logs.filter(s => s && !s.includes("전체수정") && !s.includes("비고수정"));
+      return { pureNote: item.note || "", logs: cleanLogs };
     }
     const raw = item.memo || "";
     const splitIdx = raw.indexOf("[등록:");
     const pureNote = splitIdx > -1 ? raw.slice(0, splitIdx).trim() : raw;
     const oldLog = splitIdx > -1 ? raw.slice(splitIdx).trim() : "";
     const logs = oldLog
-      ? oldLog.split("→").map(s => s.replace(/^\[|\]$/g, "").trim()).filter(s => s && !s.startsWith("전체수정") && !s.startsWith("비고수정"))
+      ? oldLog
+          .split("→")
+          .map(s => s.replace(/^\[|\]$/g, "").trim())
+          .filter(s => s && !s.includes("전체수정") && !s.includes("비고수정"))
+          .map(s => {
+            if (s.startsWith("등록:")) return `${shortStore(item.store)} 입고등록(${s.replace("등록:", "")})`;
+            if (s.startsWith("이관:")) return s.replace("이관:", "").replace("→", " => ") + " 이관처리";
+            if (s.startsWith("판매:")) return `판매완료(${s.replace("판매:", "")})`;
+            return s;
+          })
       : [];
     return { pureNote, logs };
   }
@@ -463,17 +471,17 @@
     document.getElementById("modal-edit").style.display = "none";
     activeItemId = null;
   }
+
   function editNote(id) {
     const item = inventory.find(x => x.id === id);
     if (!item) return;
     const { pureNote, logs } = parseItemData(item);
-    const nextNote = prompt("비고 내용을 수정하거나 뒤에 이어 적으세요 (기존 내용 유지됨):", pureNote);
-    if (nextNote === null) return;
-    item.note = nextNote.trim();
+    const addText = prompt(`[현재 비고: ${pureNote || "없음"}]\n추가할 비고 내용을 입력하세요 (기존 비고 뒤에 자동으로 이어집니다):`, "");
+    if (addText === null || !addText.trim()) return;
+    item.note = pureNote ? `${pureNote} / ${addText.trim()}` : addText.trim();
     item.logs = logs;
     saveData();
   }
-
   function openEdit(id) {
     if (!currentUser || currentUser.role !== "admin") return;
     const item = inventory.find(x => x.id === id);
@@ -610,31 +618,67 @@
     a.click();
   }
 
-  function exportBackup() {
-    const blob = new Blob([JSON.stringify(inventory, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `광장중고폰_백업_${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
+  function parseCSVLine(line) {
+    const res = [];
+    let cur = "", inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+        else { inQuotes = !inQuotes; }
+      } else if (ch === "," && !inQuotes) {
+        res.push(cur);
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    res.push(cur);
+    return res;
   }
 
-  function importBackup(e) {
+  function importCSV(e) {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(ev) {
       try {
-        const parsed = JSON.parse(ev.target.result);
-        if (Array.isArray(parsed)) {
-          inventory = parsed;
+        const text = ev.target.result.replace(/^\uFEFF/, "");
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) { alert("불러올 데이터가 없습니다."); return; }
+
+        const loaded = [];
+        for (let r = 1; r < lines.length; r++) {
+          const cols = parseCSVLine(lines[r]);
+          if (cols.length < 4 || !cols[3]) continue;
+          loaded.push({
+            id: Date.now() + r,
+            status: (cols[0] || "").includes("판매") ? "SOLD" : "HOLD",
+            date: (cols[1] || "").trim(),
+            store: (cols[2] || "휴대폰광장 본점").trim(),
+            model: (cols[3] || "").trim(),
+            spec: (cols[4] || "").trim(),
+            imei: (cols[5] || "").trim(),
+            grade: (cols[6] || "A급").trim(),
+            buyPrice: Number(String(cols[7] || "0").replace(/[^0-9]/g, "")) || 0,
+            targetPrice: Number(String(cols[8] || "0").replace(/[^0-9]/g, "")) || 0,
+            soldPrice: Number(String(cols[9] || "0").replace(/[^0-9]/g, "")) || 0,
+            note: (cols[10] || "").trim(),
+            logs: cols[11] ? cols[11].split(" / ").map(s => s.trim()).filter(Boolean) : []
+          });
+        }
+
+        if (loaded.length > 0 && confirm(`총 ${loaded.length}건의 엑셀 데이터를 불러와 적용하시겠습니까?\n(기존 화면 데이터는 엑셀 내용으로 교체됩니다.)`)) {
+          inventory = loaded;
           saveData();
-          alert("백업 데이터를 성공적으로 불러왔습니다.");
+          alert("엑셀 데이터를 성공적으로 불러왔습니다.");
         }
       } catch (err) {
-        alert("올바른 백업 파일이 아닙니다.");
+        alert("엑셀(CSV) 파일을 읽는 중 오류가 발생했습니다.");
       }
+      e.target.value = "";
     };
-    reader.readAsText(file);
+    reader.readAsText(file, "UTF-8");
   }
 </script>
 </body>
