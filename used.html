@@ -69,11 +69,23 @@
       <button class="btn btn-gray" onclick="logout()">로그아웃</button>
     </div>
   </header>
-  <div id="admin-stats" class="stats-grid" style="display:none;">
-    <div class="stat-card"><div class="lbl">현재 보유 재고</div><div class="val" id="st-hold-cnt" style="color:#2563eb;">0대</div></div>
-    <div class="stat-card"><div class="lbl">보유 재고 매입총액</div><div class="val" id="st-hold-cost">0원</div></div>
-    <div class="stat-card"><div class="lbl">누적 판매 매출</div><div class="val" id="st-sold-rev" style="color:#10b981;">0원</div></div>
-    <div class="stat-card"><div class="lbl">누적 순수익 (마진)</div><div class="val" id="st-sold-margin" style="color:#ea6c20;">0원</div></div>
+    <div id="admin-stats" class="stats-grid" style="display:none;">
+    <div class="stat-card" style="cursor:pointer;" onclick="document.getElementById('flt-store').value='ALL'; renderTable();">
+      <div class="lbl">휴대폰광장 전체보유재고</div>
+      <div class="val" id="st-all-cnt" style="color:#ea6c20;">0대</div>
+    </div>
+    <div class="stat-card" style="cursor:pointer;" onclick="document.getElementById('flt-store').value='휴대폰광장 미장점'; renderTable();">
+      <div class="lbl">미장점 보유재고</div>
+      <div class="val" id="st-mijang-cnt" style="color:#2563eb;">0대</div>
+    </div>
+    <div class="stat-card" style="cursor:pointer;" onclick="document.getElementById('flt-store').value='휴대폰광장 미룡점'; renderTable();">
+      <div class="lbl">미룡점 보유재고</div>
+      <div class="val" id="st-miryong-cnt" style="color:#10b981;">0대</div>
+    </div>
+    <div class="stat-card" style="cursor:pointer;" onclick="document.getElementById('flt-store').value='휴대폰광장 나운점'; renderTable();">
+      <div class="lbl">나운점 보유재고</div>
+      <div class="val" id="st-naun-cnt" style="color:#7c3aed;">0대</div>
+    </div>
   </div>
 
   <div class="card">
@@ -234,8 +246,7 @@
     const isAdmin = currentUser.role === "admin";
     document.getElementById("user-badge").textContent = `${currentUser.store} / ${currentUser.name} (${isAdmin ? "전체권한" : "등록·이관·판매"})`;
     document.getElementById("in-store").value = currentUser.store;
-
-    document.getElementById("admin-stats").style.display = isAdmin ? "grid" : "none";
+    document.getElementById("admin-stats").style.display = "grid";
     document.getElementById("btn-backup").style.display = isAdmin ? "inline-block" : "none";
     document.getElementById("btn-restore").style.display = isAdmin ? "inline-block" : "none";
     document.querySelectorAll(".admin-col").forEach(el => el.style.display = isAdmin ? "" : "none");
@@ -429,16 +440,21 @@
       saveData();
     }
   }
-  function updateAdminStats() {
-    let holdCnt = 0, holdCost = 0, soldRev = 0, soldMargin = 0;
+   function updateAdminStats() {
+    let allCnt = 0, mijangCnt = 0, miryongCnt = 0, naunCnt = 0;
     inventory.forEach(item => {
       if (item.status === "HOLD") {
-        holdCnt++;
-        holdCost += (Number(item.buyPrice) || 0);
-      } else if (item.status === "SOLD") {
-        soldRev += (Number(item.soldPrice) || 0);
-        soldMargin += ((Number(item.soldPrice) || 0) - (Number(item.buyPrice) || 0));
+        allCnt++;
+        if (item.store === "휴대폰광장 미장점") mijangCnt++;
+        else if (item.store === "휴대폰광장 미룡점") miryongCnt++;
+        else if (item.store === "휴대폰광장 나운점") naunCnt++;
       }
+    });
+    document.getElementById("st-all-cnt").textContent = allCnt + "대";
+    document.getElementById("st-mijang-cnt").textContent = mijangCnt + "대";
+    document.getElementById("st-miryong-cnt").textContent = miryongCnt + "대";
+    document.getElementById("st-naun-cnt").textContent = naunCnt + "대";
+  }
     });
     document.getElementById("st-hold-cnt").textContent = holdCnt + "대";
     document.getElementById("st-hold-cost").textContent = fmt(holdCost);
