@@ -271,9 +271,30 @@
   let activeItemId = null;
   let currentRoom = "HOLD";
 
-  window.onload = function() {
+   window.onload = function() {
     const saved = sessionStorage.getItem("usedLoggedUser");
-    if (saved && STAFF_ACCOUNTS[saved]) showApp(saved);
+    if (saved && STAFF_ACCOUNTS[saved]) {
+      showApp(saved);
+      return;
+    }
+    const ssoRaw = localStorage.getItem("gwangjang_sso_user");
+    if (ssoRaw) {
+      try {
+        const sso = JSON.parse(ssoRaw);
+        if (sso && sso.id) {
+          if (!STAFF_ACCOUNTS[sso.id]) {
+            STAFF_ACCOUNTS[sso.id] = {
+              pw: sso.pw || "1234",
+              name: sso.name || "직원",
+              store: sso.store || "휴대폰광장 본점",
+              role: sso.id === "admin" ? "admin" : "staff"
+            };
+          }
+          sessionStorage.setItem("usedLoggedUser", sso.id);
+          showApp(sso.id);
+        }
+      } catch (e) {}
+    }
   };
 
   function handleLogin() {
@@ -281,6 +302,7 @@
     const pw = document.getElementById("login-pw").value.trim();
     if (STAFF_ACCOUNTS[id] && STAFF_ACCOUNTS[id].pw === pw) {
       sessionStorage.setItem("usedLoggedUser", id);
+      localStorage.setItem("gwangjang_sso_user", JSON.stringify({ id, ...STAFF_ACCOUNTS[id] }));
       document.getElementById("login-err").style.display = "none";
       showApp(id);
     } else {
@@ -306,11 +328,13 @@
 
   function logout() {
     sessionStorage.removeItem("usedLoggedUser");
+    localStorage.removeItem("gwangjang_sso_user");
     currentUser = null;
     document.getElementById("app").style.display = "none";
     document.getElementById("login-screen").style.display = "flex";
     document.getElementById("login-pw").value = "";
   }
+
   function saveData() {
     localStorage.setItem("gwangjang_used_db", JSON.stringify(inventory));
     renderTable();
