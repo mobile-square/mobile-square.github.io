@@ -191,14 +191,15 @@
   </div>
 </div>
 <script>
-  const STAFF_ACCOUNTS = {
-    "admin":  { pw: "1234", name: "관리자", store: "휴대폰광장 본점", phone: "063-452-4288" },
-    "1234": { pw: "1234", name: "김현곤", store: "휴대폰광장 미장점", phone: "063-452-4288" },
-    "9438": { pw: "1234", name: "조은선", store: "휴대폰광장 미룡점", phone: "063-467-4288" },
-    "1518": { pw: "1234", name: "조영아", store: "휴대폰광장 나운점", phone: "063-466-4288" },
-    "staff4": { pw: "4444", name: "직원4", store: "휴대폰광장 4호점", phone: "063-444-5678" },
-    "staff5": { pw: "5555", name: "직원5", store: "휴대폰광장 5호점", phone: "063-444-9999" }
-  };
+    const STAFF_ACCOUNTS = {
+    "admin":  { pw: "1234", name: "관리자", store: "휴대폰광장 본점", role: "admin" },
+    "1234":   { pw: "1234", name: "김현곤", store: "휴대폰광장 미장점", role: "staff" },
+    "9438":   { pw: "1234", name: "조은선", store: "휴대폰광장 미룡점", role: "staff" },
+    "1518":   { pw: "1234", name: "조영아", store: "휴대폰광장 나운점", role: "staff" },
+    "staff4": { pw: "4444", name: "직원4", store: "휴대폰광장 4호점", role: "staff" },
+    "staff5": { pw: "5555", name: "직원5", store: "휴대폰광장 5호점", role: "staff" }
+    };
+
 
   let currentUser = null;
   let inventory = JSON.parse(localStorage.getItem("gwangjang_used_db") || "[]");
@@ -281,28 +282,7 @@
   }
 
   function renderTable() {
-      let currentRoom = "HOLD";
-
-  function switchRoom(room) {
-    currentRoom = room;
-    const btnHold = document.getElementById("tab-hold");
-    const btnSold = document.getElementById("tab-sold");
-    const titleEl = document.getElementById("room-title");
-
-    if (room === "HOLD") {
-      btnHold.className = "btn btn-blue";
-      btnSold.className = "btn btn-gray";
-      titleEl.textContent = "📦 현재 보유 중인 재고 목록";
-    } else {
-      btnHold.className = "btn btn-gray";
-      btnSold.className = "btn btn-green";
-      titleEl.textContent = "✅ 판매 완료된 단말기 내역";
-    }
-    renderTable();
-  }
-
-  function renderTable() {
-     let currentRoom = "HOLD";
+       let currentRoom = "HOLD";
 
   function switchRoom(room) {
     currentRoom = room;
@@ -339,7 +319,7 @@
       return true;
     });
 
-        const tbody = document.getElementById("inv-tbody");
+    const tbody = document.getElementById("inv-tbody");
     tbody.innerHTML = filtered.map(item => {
       const isHold = item.status === "HOLD";
       const displayPrice = isHold ? item.targetPrice : item.soldPrice;
@@ -372,6 +352,7 @@
 
     if (isAdmin) updateAdminStats();
   }
+
 
   function closeModals() {
     document.getElementById("modal-transfer").style.display = "none";
