@@ -271,24 +271,17 @@
   let activeItemId = null;
   let currentRoom = "HOLD";
 
-   window.onload = function() {
-    const saved = sessionStorage.getItem("usedLoggedUser");
-    if (saved && STAFF_ACCOUNTS[saved]) {
-      showApp(saved);
+     window.onload = function() {
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get("uid");
+    if (uid && STAFF_ACCOUNTS[uid]) {
+      sessionStorage.setItem("usedLoggedUser", uid);
+      showApp(uid);
       return;
     }
-    const ssoRaw = localStorage.getItem("gwangjang_sso_user");
-    if (ssoRaw) {
-      try {
-        const sso = JSON.parse(ssoRaw);
-        if (sso && sso.id) {
-          if (!STAFF_ACCOUNTS[sso.id]) {
-            STAFF_ACCOUNTS[sso.id] = {
-              pw: sso.pw || "1234",
-              name: sso.name || "직원",
-              store: sso.store || "휴대폰광장 본점",
-              role: sso.id === "admin" ? "admin" : "staff"
-            };
+    const saved = sessionStorage.getItem("usedLoggedUser");
+    if (saved && STAFF_ACCOUNTS[saved]) showApp(saved);
+  };
           }
           sessionStorage.setItem("usedLoggedUser", sso.id);
           showApp(sso.id);
