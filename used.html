@@ -88,9 +88,9 @@
         <label>보유 지점</label>
         <select id="in-store">
           <option value="휴대폰광장 본점">휴대폰광장 본점</option>
-          <option value="휴대폰광장 1호점">휴대폰광장 1호점</option>
-          <option value="휴대폰광장 2호점">휴대폰광장 2호점</option>
-          <option value="휴대폰광장 3호점">휴대폰광장 3호점</option>
+          <option value="휴대폰광장 미장점">휴대폰광장 미장점</option>
+          <option value="휴대폰광장 미룡점">휴대폰광장 미룡점</option>
+          <option value="휴대폰광장 나운점">휴대폰광장 나운점</option>
           <option value="휴대폰광장 4호점">휴대폰광장 4호점</option>
           <option value="휴대폰광장 5호점">휴대폰광장 5호점</option>
         </select>
@@ -120,9 +120,9 @@
         <select id="flt-store" onchange="renderTable()" style="padding:6px 8px; border-radius:6px; border:1px solid var(--border); font-size:12.5px;">
           <option value="ALL">전체 지점</option>
           <option value="휴대폰광장 본점">휴대폰광장 본점</option>
-          <option value="휴대폰광장 1호점">휴대폰광장 1호점</option>
-          <option value="휴대폰광장 2호점">휴대폰광장 2호점</option>
-          <option value="휴대폰광장 3호점">휴대폰광장 3호점</option>
+          <option value="휴대폰광장 미장점">휴대폰광장 미장점</option>
+          <option value="휴대폰광장 미룡점">휴대폰광장 미룡점</option>
+          <option value="휴대폰광장 나운점">휴대폰광장 나운점</option>
           <option value="휴대폰광장 4호점">휴대폰광장 4호점</option>
           <option value="휴대폰광장 5호점">휴대폰광장 5호점</option>
         </select>
@@ -157,9 +157,9 @@
       <label>이관받을 지점 선택</label>
       <select id="tr-target-store">
         <option value="휴대폰광장 본점">휴대폰광장 본점</option>
-        <option value="휴대폰광장 1호점">휴대폰광장 1호점</option>
-        <option value="휴대폰광장 2호점">휴대폰광장 2호점</option>
-        <option value="휴대폰광장 3호점">휴대폰광장 3호점</option>
+       <option value="휴대폰광장 미장점">휴대폰광장 미장점</option>
+          <option value="휴대폰광장 미룡점">휴대폰광장 미룡점</option>
+          <option value="휴대폰광장 나운점">휴대폰광장 나운점</option>
         <option value="휴대폰광장 4호점">휴대폰광장 4호점</option>
         <option value="휴대폰광장 5호점">휴대폰광장 5호점</option>
       </select>
@@ -192,12 +192,12 @@
 </div>
 <script>
   const STAFF_ACCOUNTS = {
-    "admin":  { pw: "1234", name: "관리자", store: "휴대폰광장 본점", role: "admin" },
-    "staff1": { pw: "1111", name: "직원1", store: "휴대폰광장 1호점", role: "staff" },
-    "staff2": { pw: "2222", name: "직원2", store: "휴대폰광장 2호점", role: "staff" },
-    "staff3": { pw: "3333", name: "직원3", store: "휴대폰광장 3호점", role: "staff" },
-    "staff4": { pw: "4444", name: "직원4", store: "휴대폰광장 4호점", role: "staff" },
-    "staff5": { pw: "5555", name: "직원5", store: "휴대폰광장 5호점", role: "staff" }
+    "admin":  { pw: "1234", name: "관리자", store: "휴대폰광장 본점", phone: "063-452-4288" },
+    "1234": { pw: "1234", name: "김현곤", store: "휴대폰광장 미장점", phone: "063-452-4288" },
+    "9438": { pw: "1234", name: "조은선", store: "휴대폰광장 미룡점", phone: "063-467-4288" },
+    "1518": { pw: "1234", name: "조영아", store: "휴대폰광장 나운점", phone: "063-466-4288" },
+    "staff4": { pw: "4444", name: "직원4", store: "휴대폰광장 4호점", phone: "063-444-5678" },
+    "staff5": { pw: "5555", name: "직원5", store: "휴대폰광장 5호점", phone: "063-444-9999" }
   };
 
   let currentUser = null;
